@@ -1,0 +1,3226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CT026-3-1 — SAAD Study Review</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#faf9f6;
+    --bg-deep:#ffffff;
+    --panel:#ffffff;
+    --panel-2:#f0eee8;
+    --line:#d6d3cb;
+    --line-soft:rgba(0,0,0,0.045);
+    --text:#1a1a1a;
+    --text-dim:#5c5a53;
+    --text-dimmer:#a4a199;
+    --cyan:#1a1a1a;
+    --cyan-dim:rgba(0,0,0,0.06);
+    --amber:#1a1a1a;
+    --amber-dim:rgba(0,0,0,0.045);
+    --red:#1a1a1a;
+    --red-dim:rgba(0,0,0,0.035);
+    --green:#1a1a1a;
+    --green-dim:rgba(0,0,0,0.06);
+    --mono:'IBM Plex Mono',monospace;
+    --sans:'IBM Plex Sans',sans-serif;
+    --radius:3px;
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background-color:var(--bg);
+    background-image:
+      repeating-linear-gradient(0deg, var(--line-soft) 0px, var(--line-soft) 1px, transparent 1px, transparent 40px),
+      repeating-linear-gradient(90deg, var(--line-soft) 0px, var(--line-soft) 1px, transparent 1px, transparent 40px);
+    color:var(--text);
+    font-family:var(--sans);
+    font-size:15px;
+    line-height:1.55;
+    min-height:100vh;
+    overflow-x:hidden;
+  }
+
+  /* ============ scrollbar ============ */
+  ::-webkit-scrollbar{width:10px;height:10px;}
+  ::-webkit-scrollbar-track{background:var(--bg-deep);}
+  ::-webkit-scrollbar-thumb{background:var(--line);border-radius:5px;}
+  ::-webkit-scrollbar-thumb:hover{background:var(--cyan);}
+
+  /* ============ layout shell ============ */
+  .app{
+    display:flex;
+    flex-direction:column;
+    min-height:100vh;
+  }
+
+  /* ============ title block (header) ============ */
+  .titleblock{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:12px;
+    padding:18px 26px;
+    background:linear-gradient(180deg, var(--panel), var(--bg-deep));
+    border-bottom:3px double var(--line);
+    position:sticky;
+    top:0;
+    z-index:50;
+  }
+  .tb-left{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;}
+  .tb-code{
+    font-family:var(--mono);
+    font-weight:700;
+    font-size:13px;
+    letter-spacing:0.12em;
+    color:var(--cyan);
+    border:1px solid var(--cyan);
+    padding:3px 8px;
+    border-radius:var(--radius);
+    background:var(--cyan-dim);
+  }
+  .tb-title{
+    font-family:var(--mono);
+    font-weight:600;
+    font-size:14px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--text);
+  }
+  .tb-sub{
+    font-family:var(--mono);
+    font-size:11px;
+    color:var(--text-dimmer);
+    letter-spacing:0.08em;
+  }
+  .tb-right{display:flex;align-items:center;gap:14px;}
+  .tb-overall{
+    font-family:var(--mono);
+    font-size:12px;
+    color:var(--text-dim);
+    letter-spacing:0.06em;
+    text-align:right;
+  }
+  .tb-overall b{color:var(--amber);font-size:15px;}
+  .examBtn{
+    font-family:var(--mono);
+    font-size:12px;
+    font-weight:600;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    background:transparent;
+    color:var(--amber);
+    border:1px solid var(--amber);
+    border-radius:var(--radius);
+    padding:9px 16px;
+    cursor:pointer;
+    transition:all .15s ease;
+  }
+  .examBtn:hover{background:var(--amber-dim);}
+
+  /* ============ body layout ============ */
+  .app-body{
+    display:flex;
+    flex:1;
+    align-items:flex-start;
+  }
+
+  /* ============ pipeline sidebar ============ */
+  .pipeline{
+    width:248px;
+    flex-shrink:0;
+    padding:20px 14px 40px 22px;
+    position:sticky;
+    top:73px;
+    align-self:flex-start;
+    max-height:calc(100vh - 73px);
+    overflow-y:auto;
+  }
+  .pipeline-label{
+    font-family:var(--mono);
+    font-size:10px;
+    letter-spacing:0.2em;
+    color:var(--text-dimmer);
+    text-transform:uppercase;
+    margin:0 0 14px 4px;
+  }
+  .pipe-node{
+    display:flex;
+    align-items:flex-start;
+    gap:12px;
+    position:relative;
+    padding-bottom:18px;
+    cursor:pointer;
+    user-select:none;
+  }
+  .pipe-node:last-child{padding-bottom:0;}
+  .pipe-node::before{
+    /* connecting line */
+    content:'';
+    position:absolute;
+    left:17px;
+    top:36px;
+    bottom:-4px;
+    width:2px;
+    background:var(--line);
+  }
+  .pipe-node:last-child::before{display:none;}
+  .pipe-node.active::before, .pipe-node.done::before{background:var(--cyan);}
+
+  .pipe-ring{
+    flex-shrink:0;
+    width:36px;
+    height:36px;
+    position:relative;
+  }
+  .pipe-ring svg{transform:rotate(-90deg);}
+  .pipe-ring .ring-bg{fill:none;stroke:var(--line);stroke-width:3;}
+  .pipe-ring .ring-fg{fill:none;stroke:var(--cyan);stroke-width:3;stroke-linecap:round;transition:stroke-dashoffset .4s ease;}
+  .pipe-ring .ring-num{
+    position:absolute;top:0;left:0;width:100%;height:100%;
+    display:flex;align-items:center;justify-content:center;
+    font-family:var(--mono);font-size:10px;font-weight:600;color:var(--text-dim);
+  }
+  .pipe-node.active .pipe-ring .ring-num{color:var(--cyan);}
+  .pipe-node.active .pipe-ring .ring-bg{stroke:var(--cyan-dim);}
+
+  .pipe-meta{padding-top:4px;min-width:0;}
+  .pipe-code{
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:0.1em;
+    color:var(--text-dimmer);
+  }
+  .pipe-title{
+    font-size:12.5px;
+    font-weight:500;
+    color:var(--text-dim);
+    line-height:1.35;
+    margin-top:2px;
+  }
+  .pipe-node.active .pipe-code{color:var(--cyan);}
+  .pipe-node.active .pipe-title{color:var(--text);}
+  .pipe-node:hover .pipe-title{color:var(--text);}
+
+  /* mobile pipeline */
+  .pipeline-mobile-toggle{display:none;}
+
+  /* ============ content area ============ */
+  .content{
+    flex:1;
+    min-width:0;
+    padding:28px 36px 80px;
+  }
+
+  .topic-head{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:14px;
+    margin-bottom:22px;
+    padding-bottom:18px;
+    border-bottom:1px solid var(--line);
+  }
+  .topic-head h1{
+    font-family:var(--mono);
+    font-size:22px;
+    letter-spacing:0.02em;
+    margin:0 0 6px;
+    font-weight:600;
+  }
+  .topic-head h1 .code-tag{
+    color:var(--cyan);
+    font-size:13px;
+    letter-spacing:0.18em;
+    display:block;
+    margin-bottom:6px;
+  }
+  .topic-blurb{color:var(--text-dim);font-size:13.5px;max-width:560px;}
+
+  /* tab bar */
+  .tabbar{
+    display:flex;
+    gap:6px;
+    flex-wrap:wrap;
+  }
+  .tabbtn{
+    font-family:var(--mono);
+    font-size:12px;
+    font-weight:600;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    background:var(--panel);
+    color:var(--text-dim);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:9px 16px;
+    cursor:pointer;
+    transition:all .15s ease;
+  }
+  .tabbtn:hover{color:var(--text);border-color:var(--text-dim);}
+  .tabbtn.active{
+    color:var(--bg-deep);
+    background:var(--cyan);
+    border-color:var(--cyan);
+  }
+
+  .panel{margin-top:24px;}
+
+  /* ============ notes ============ */
+  .notes-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(300px,1fr));
+    gap:16px;
+  }
+  .note-card{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:18px 20px;
+    position:relative;
+  }
+  .note-card::before{
+    content:attr(data-tag);
+    position:absolute;
+    top:-10px;
+    left:14px;
+    background:var(--bg);
+    border:1px solid var(--cyan);
+    color:var(--cyan);
+    font-family:var(--mono);
+    font-size:10px;
+    letter-spacing:0.14em;
+    padding:2px 8px;
+    border-radius:var(--radius);
+  }
+  .note-card h3{
+    font-family:var(--mono);
+    font-size:14px;
+    letter-spacing:0.04em;
+    margin:6px 0 12px;
+    color:var(--text);
+    font-weight:600;
+  }
+  .note-card ul{margin:0;padding:0;list-style:none;}
+  .note-card li{
+    position:relative;
+    padding-left:18px;
+    margin-bottom:9px;
+    font-size:13.5px;
+    color:var(--text-dim);
+  }
+  .note-card li:last-child{margin-bottom:0;}
+  .note-card li::before{
+    content:'';
+    position:absolute;
+    left:0;top:7px;
+    width:8px;height:2px;
+    background:var(--amber);
+  }
+  .note-card li b, .note-card li strong{color:var(--text);font-weight:600;}
+
+  /* ============ flashcards ============ */
+  .flash-wrap{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:18px;
+  }
+  .flash-progress{
+    font-family:var(--mono);
+    font-size:12px;
+    letter-spacing:0.1em;
+    color:var(--text-dimmer);
+  }
+  .flash-stage{
+    width:100%;
+    max-width:560px;
+    height:260px;
+    perspective:1200px;
+  }
+  .flash-card{
+    width:100%;height:100%;
+    position:relative;
+    cursor:pointer;
+    transition:transform .5s cubic-bezier(.4,.2,.2,1);
+    transform-style:preserve-3d;
+  }
+  .flash-card.flipped{transform:rotateY(180deg);}
+  .flash-face{
+    position:absolute;inset:0;
+    backface-visibility:hidden;
+    border:1px solid var(--line);
+    border-radius:6px;
+    background:var(--panel);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    padding:32px;
+    text-align:center;
+    overflow-y:auto;
+  }
+  .flash-face .face-tag{
+    position:absolute;
+    top:16px;left:16px;
+    font-family:var(--mono);
+    font-size:10px;
+    letter-spacing:0.2em;
+    color:var(--text-dimmer);
+  }
+  .flash-face .face-hint{
+    position:absolute;
+    bottom:16px;
+    font-family:var(--mono);
+    font-size:10px;
+    letter-spacing:0.16em;
+    color:var(--text-dimmer);
+  }
+  .flash-face.front .face-tag, .flash-face.front .face-hint{color:var(--cyan);opacity:.6;}
+  .flash-face .face-text{font-size:19px;font-weight:500;max-width:440px;}
+  .flash-face.back{
+    transform:rotateY(180deg);
+    border-color:var(--cyan);
+    background:var(--panel-2);
+  }
+  .flash-face.back .face-text{font-size:15px;font-weight:400;color:var(--text);line-height:1.6;}
+  .flash-face.back .face-tag{color:var(--amber);opacity:.7;}
+
+  .flash-controls{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    flex-wrap:wrap;
+    justify-content:center;
+  }
+  .ctrl-btn{
+    font-family:var(--mono);
+    font-size:12px;
+    font-weight:600;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    background:var(--panel);
+    color:var(--text-dim);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:9px 14px;
+    cursor:pointer;
+    transition:all .15s ease;
+  }
+  .ctrl-btn:hover{color:var(--text);border-color:var(--cyan);}
+  .ctrl-btn.primary{color:var(--cyan);border-color:var(--cyan);}
+  .ctrl-btn.known{color:var(--green);border-color:var(--green);}
+  .ctrl-btn.known.active{background:var(--green-dim);}
+
+  /* ============ quiz ============ */
+  .quiz-wrap{max-width:640px;margin:0 auto;}
+  .quiz-progress-bar{
+    height:4px;
+    background:var(--line);
+    border-radius:2px;
+    overflow:hidden;
+    margin-bottom:8px;
+  }
+  .quiz-progress-fill{
+    height:100%;
+    background:var(--cyan);
+    transition:width .3s ease;
+  }
+  .quiz-meta{
+    display:flex;
+    justify-content:space-between;
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:0.1em;
+    color:var(--text-dimmer);
+    margin-bottom:20px;
+    text-transform:uppercase;
+  }
+  .quiz-meta .score{color:var(--amber);}
+  .quiz-q{
+    font-size:17px;
+    font-weight:500;
+    margin-bottom:20px;
+    line-height:1.5;
+  }
+  .quiz-q .topic-pill{
+    display:inline-block;
+    font-family:var(--mono);
+    font-size:10px;
+    letter-spacing:0.12em;
+    color:var(--cyan);
+    border:1px solid var(--cyan);
+    border-radius:var(--radius);
+    padding:2px 7px;
+    margin-bottom:10px;
+  }
+  .quiz-options{display:flex;flex-direction:column;gap:10px;}
+  .quiz-opt{
+    display:flex;
+    align-items:flex-start;
+    gap:12px;
+    text-align:left;
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:13px 16px;
+    cursor:pointer;
+    font-size:14px;
+    color:var(--text);
+    transition:all .12s ease;
+    font-family:var(--sans);
+  }
+  .quiz-opt:hover:not(.locked){border-color:var(--cyan);background:var(--panel-2);}
+  .quiz-opt .opt-letter{
+    font-family:var(--mono);
+    font-weight:700;
+    color:var(--text-dimmer);
+    flex-shrink:0;
+  }
+  .quiz-opt.correct{border-color:#1a1a1a;background:#1a1a1a;color:#fdfdfb;}
+  .quiz-opt.correct .opt-letter{color:#fdfdfb;}
+  .quiz-opt.correct::after{content:'✓ CORRECT';margin-left:auto;font-family:var(--mono);font-size:10px;letter-spacing:0.12em;flex-shrink:0;padding-left:10px;}
+  .quiz-opt.incorrect{border-color:#1a1a1a;background:#ffffff;color:var(--text-dim);text-decoration:line-through;text-decoration-thickness:1px;}
+  .quiz-opt.incorrect .opt-letter{color:#1a1a1a;}
+  .quiz-opt.incorrect::after{content:'✗ YOUR ANSWER';margin-left:auto;font-family:var(--mono);font-size:10px;letter-spacing:0.12em;flex-shrink:0;text-decoration:none;padding-left:10px;}
+  .quiz-opt.locked{cursor:default;}
+  .quiz-opt.dim{opacity:.4;}
+
+  .quiz-explain{
+    margin-top:16px;
+    padding:14px 16px;
+    background:var(--panel-2);
+    border-left:3px solid var(--amber);
+    border-radius:var(--radius);
+    font-size:13.5px;
+    color:var(--text-dim);
+    display:none;
+  }
+  .quiz-explain.show{display:block;}
+  .quiz-explain b{color:var(--amber);font-family:var(--mono);font-size:11px;letter-spacing:.1em;display:block;margin-bottom:6px;}
+
+  .quiz-nav{
+    display:flex;
+    justify-content:flex-end;
+    margin-top:18px;
+  }
+
+  /* quiz results */
+  .quiz-results{text-align:center;padding:40px 20px;}
+  .quiz-results .score-big{
+    font-family:var(--mono);
+    font-size:56px;
+    font-weight:700;
+    color:var(--cyan);
+    margin-bottom:6px;
+  }
+  .quiz-results .score-label{
+    font-family:var(--mono);
+    font-size:12px;
+    letter-spacing:0.2em;
+    color:var(--text-dimmer);
+    text-transform:uppercase;
+    margin-bottom:24px;
+  }
+  .quiz-breakdown{
+    max-width:480px;
+    margin:0 auto 28px;
+    text-align:left;
+  }
+  .breakdown-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:8px 0;
+    border-bottom:1px solid var(--line);
+    font-family:var(--mono);
+    font-size:12px;
+  }
+  .breakdown-row .bd-bar{
+    flex:1;
+    height:6px;
+    background:var(--line);
+    margin:0 12px;
+    border-radius:3px;
+    overflow:hidden;
+  }
+  .breakdown-row .bd-fill{height:100%;background:var(--cyan);}
+
+  /* ============ exam overlay ============ */
+  .exam-banner{
+    background:var(--amber-dim);
+    border:1px solid var(--amber);
+    border-radius:var(--radius);
+    padding:10px 16px;
+    font-family:var(--mono);
+    font-size:12px;
+    letter-spacing:0.08em;
+    color:var(--amber);
+    text-transform:uppercase;
+    margin-bottom:20px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:10px;
+  }
+  .exam-banner button{
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:0.08em;
+    background:transparent;
+    border:1px solid var(--amber);
+    color:var(--amber);
+    border-radius:var(--radius);
+    padding:5px 10px;
+    cursor:pointer;
+  }
+
+  /* ============ utility ============ */
+  .empty-state{
+    text-align:center;
+    padding:60px 20px;
+    color:var(--text-dimmer);
+    font-family:var(--mono);
+    font-size:13px;
+    letter-spacing:0.06em;
+  }
+
+  /* ============ responsive ============ */
+  @media (max-width:880px){
+    .app-body{flex-direction:column;}
+
+    /* ---- pipeline becomes a horizontal scroll strip of tiles ---- */
+    .pipeline{
+      width:100%;
+      position:static;
+      max-height:none;
+      padding:10px 12px;
+      overflow-x:auto;
+      overflow-y:visible;
+      border-bottom:1px solid var(--line);
+      -webkit-overflow-scrolling:touch;
+    }
+    .pipeline-label{display:none;}
+    .pipeline-inner{
+      display:flex;
+      gap:8px;
+    }
+    .pipe-node{
+      flex-direction:column;
+      align-items:center;
+      gap:4px;
+      padding:8px 10px;
+      min-width:56px;
+      flex-shrink:0;
+      text-align:center;
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+    }
+    .pipe-node.active{border-color:var(--cyan);background:var(--cyan-dim);}
+    .pipe-node::before{display:none;}
+    .pipe-ring{width:30px;height:30px;}
+    .pipe-meta{padding-top:0;}
+    .pipe-title{display:none;}
+    .pipe-code{font-size:10px;}
+
+    /* ---- title block ---- */
+    .titleblock{padding:12px 16px;gap:8px;}
+    .tb-left{width:100%;gap:10px;}
+    .tb-title{font-size:11.5px;letter-spacing:0.08em;}
+    .tb-sub{display:none;}
+    .tb-right{width:100%;justify-content:space-between;}
+    .tb-overall{text-align:left;font-size:11px;}
+    .examBtn{padding:8px 12px;font-size:11px;}
+
+    /* ---- content ---- */
+    .content{padding:18px 16px 60px;}
+    .topic-head{margin-bottom:18px;padding-bottom:14px;}
+    .topic-head h1{font-size:17px;}
+    .topic-head h1 .code-tag{font-size:11px;}
+    .topic-blurb{font-size:13px;}
+
+    .tabbar{width:100%;gap:6px;}
+    .tabbtn{flex:1;padding:10px 8px;font-size:11px;text-align:center;}
+
+    /* ---- notes ---- */
+    .notes-grid{grid-template-columns:1fr;gap:12px;}
+    .note-card{padding:16px 18px;}
+
+    /* ---- flashcards ---- */
+    .flash-stage{height:auto;min-height:230px;max-width:100%;}
+    .flash-face{padding:22px;}
+    .flash-face .face-text{font-size:16px;max-width:100%;}
+    .flash-face.back .face-text{font-size:14px;}
+    .flash-controls{gap:8px;}
+    .ctrl-btn{padding:9px 12px;font-size:11px;}
+
+    /* ---- quiz ---- */
+    .quiz-q{font-size:15px;}
+    .quiz-opt{flex-wrap:wrap;padding:12px 14px;}
+    .quiz-opt.correct::after, .quiz-opt.incorrect::after{
+      flex-basis:100%;
+      margin-left:0;
+      margin-top:6px;
+      padding-left:24px;
+    }
+    .quiz-results .score-big{font-size:42px;}
+    .breakdown-row{font-size:11px;}
+    .breakdown-row .bd-bar{margin:0 8px;}
+    .exam-banner{font-size:11px;}
+  }
+
+  @media (max-width:420px){
+    .tb-code{font-size:11px;padding:2px 6px;}
+    .topic-head h1{font-size:15px;}
+    .pipe-ring{width:26px;height:26px;}
+    .flash-face .face-text{font-size:15px;}
+    .quiz-results .score-big{font-size:36px;}
+  }
+
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="titleblock">
+    <div class="tb-left">
+      <span class="tb-code">CT026-3-1</span>
+      <div>
+        <div class="tb-title">Systems Analysis &amp; Design — Study Review</div>
+        <div class="tb-sub">DRAWING NO. SAAD-REV-01 · SCALE NTS · 12 SHEETS</div>
+      </div>
+    </div>
+    <div class="tb-right">
+      <div class="tb-overall">OVERALL MASTERY<br><b id="overallPct">0%</b></div>
+      <button class="examBtn" id="examModeBtn">⛯ Final Exam Mode</button>
+    </div>
+  </header>
+
+  <div class="app-body">
+    <nav class="pipeline">
+      <div class="pipeline-label">SDLC // Sheet Index</div>
+      <div class="pipeline-inner" id="pipelineInner"></div>
+    </nav>
+
+    <main class="content" id="content">
+      <!-- rendered by JS -->
+    </main>
+  </div>
+
+</div>
+
+<script>
+const DATA = [
+  {
+    "id": 0,
+    "code": "W01",
+    "title": "Introduction to Information Systems",
+    "blurb": "Systems, IS components, types of information systems, and current development trends.",
+    "notes": [
+      {
+        "heading": "What is a System?",
+        "points": [
+          "A system is a set of related components that produces specific results.",
+          "Businesses use many different types of systems."
+        ]
+      },
+      {
+        "heading": "Components of an Information System",
+        "points": [
+          "Hardware — the physical layer: servers, workstations, networks, scanners, digital capture devices, telecom equipment, fiber-optic cables, mobile devices.",
+          "Software — programs that control hardware and produce the desired information or results.",
+          "Data — raw facts an IS transforms into useful information; data has no inherent meaning and cannot be used for decision-making on its own.",
+          "Processes — tasks and business functions performed by users, managers and IT staff to achieve specific results (e.g. generate a report).",
+          "People — anyone with an interest in the IS; a user communicates with the IS or uses the information it generates (e.g. stakeholders)."
+        ]
+      },
+      {
+        "heading": "Types of Information Systems",
+        "points": [
+          "Enterprise computing systems — support company-wide operations (e.g. ERP — Enterprise Resource Planning).",
+          "Transaction processing systems (TPS) — mission-critical systems handling large volumes of data, e.g. billing, payroll, stock control.",
+          "Business support systems — take raw TPS data and summarise it for managers, e.g. Management Information Systems (MIS), sales/HR management systems.",
+          "Knowledge management systems — also called expert systems; simulate human reasoning using a knowledge base, inference rules and fuzzy logic.",
+          "User productivity systems — tools that enhance individual productivity, e.g. groupware (calendar, email, scheduling software)."
+        ]
+      },
+      {
+        "heading": "Current Trends in IS Projects",
+        "points": [
+          "Structured Analysis — the traditional SDLC model with 5 steps: planning, analysis, design, implementation, support & security.",
+          "Object-Oriented Analysis — combines data and processes into 'objects'; an object is a member of a class, has properties, and methods change those properties; messages request behaviour/information from other objects.",
+          "Agile Methods — newest development approach; emphasises continuous feedback and iterative development (Agile Manifesto); examples include Scrum and Extreme Programming (XP).",
+          "Other methods — JAD (Joint Application Development), RAD (Rapid Application Development), RUP (Rational Unified Process), V-model, DevOps model."
+        ]
+      }
+    ],
+    "flashcards": [
+      {
+        "term": "System",
+        "def": "A set of related components that produces specific results."
+      },
+      {
+        "term": "Hardware (IS component)",
+        "def": "The physical layer of an information system — servers, workstations, networks, scanners, devices, etc."
+      },
+      {
+        "term": "Data (IS component)",
+        "def": "Raw facts an IS transforms into useful information; has no inherent meaning and cannot be used for decision-making."
+      },
+      {
+        "term": "Transaction Processing System (TPS)",
+        "def": "A mission-critical system involving large amounts of data, used to update records and generate reports (e.g. billing, payroll, stock control)."
+      },
+      {
+        "term": "Management Information System (MIS)",
+        "def": "A business support system that converts raw TPS data into summarised, aggregated reports for managers."
+      },
+      {
+        "term": "Knowledge management system",
+        "def": "An expert system that simulates human reasoning by combining a knowledge base and inference rules (often using fuzzy logic)."
+      },
+      {
+        "term": "Object-oriented analysis",
+        "def": "Combines data and processes that act on the data into 'objects'; an object is a member of a class with properties, and methods change those properties."
+      },
+      {
+        "term": "Agile Methods",
+        "def": "The newest development approach, emphasising continuous feedback and iterative development; examples include Scrum and Extreme Programming (XP)."
+      }
+    ],
+    "quiz": [
+      {
+        "q": "Which IS component is described as “raw facts that have no inherent meaning and cannot be used for decision-making”?",
+        "options": [
+          "Information",
+          "Data",
+          "Process",
+          "Knowledge"
+        ],
+        "answer": 1,
+        "explain": "Data is raw facts; the IS transforms it into meaningful information."
+      },
+      {
+        "q": "Which type of information system involves large amounts of mission-critical data, such as billing or payroll systems?",
+        "options": [
+          "Management Information System",
+          "Knowledge management system",
+          "Transaction processing system",
+          "User productivity system"
+        ],
+        "answer": 2,
+        "explain": "TPS handle high volumes of mission-critical data such as billing, payroll and stock control."
+      },
+      {
+        "q": "Groupware such as calendar, email, and scheduling software belongs to which category?",
+        "options": [
+          "Enterprise computing systems",
+          "User productivity systems",
+          "Transaction processing systems",
+          "Knowledge management systems"
+        ],
+        "answer": 1,
+        "explain": "User productivity systems include groupware tools that enhance individual efficiency."
+      },
+      {
+        "q": "In object-oriented analysis, what changes an object's properties?",
+        "options": [
+          "Classes",
+          "Messages",
+          "Methods",
+          "Attributes"
+        ],
+        "answer": 2,
+        "explain": "Methods change an object's properties; messages request behaviour or information from another object."
+      },
+      {
+        "q": "Which pair of methods is explicitly given as an example of Agile-related approaches?",
+        "options": [
+          "JAD and RAD",
+          "Scrum and Extreme Programming",
+          "RUP and V-model",
+          "Waterfall and Spiral"
+        ],
+        "answer": 1,
+        "explain": "Scrum and Extreme Programming (XP) are given as examples of adaptive Agile variations."
+      },
+      {
+        "q": "The traditional SDLC model (structured analysis) usually includes how many steps?",
+        "options": [
+          "3",
+          "4",
+          "5",
+          "6"
+        ],
+        "answer": 2,
+        "explain": "The five steps are: planning, analysis, design, implementation, and support & security."
+      },
+      {
+        "q": "ERP (Enterprise Resource Planning) is an example of which type of information system?",
+        "options": [
+          "Transaction Processing System",
+          "Enterprise computing system",
+          "Knowledge management system",
+          "User productivity system"
+        ],
+        "answer": 1,
+        "explain": "ERP supports company-wide operations, making it an enterprise computing system."
+      },
+      {
+        "q": "Servers, workstations, networks, and scanners are examples of which IS component?",
+        "options": [
+          "Software",
+          "Data",
+          "Hardware",
+          "Processes"
+        ],
+        "answer": 2,
+        "explain": "These devices form the physical layer of an information system — hardware."
+      }
+    ]
+  },
+  {
+    "id": 1,
+    "code": "W02",
+    "title": "Systems Analyst & Project Manager",
+    "blurb": "Roles and skills of analysts and PMs, resistance to change, and project management issues.",
+    "notes": [
+      {
+        "heading": "Roles of a Systems Analyst (Hoffer)",
+        "points": [
+          "Consultant — a systems consultant hired specifically to address information systems issues within a business.",
+          "Supporting expert — draws on professional expertise about hardware/software; serves as a resource, not the project manager.",
+          "Agent of change — a person (internal or external) who helps an organisation transform itself, focusing on effectiveness, improvement and development; serves as a catalyst, develops a plan, and works with others to facilitate change."
+        ]
+      },
+      {
+        "heading": "Skills of a Systems Analyst",
+        "points": [
+          "Analytical skills — systems thinking, organisation knowledge, problem identification, problem analysis & solution.",
+          "Management skills — resource management, change management, risk management, project management.",
+          "Technical skills — constant re-education, keeping skills up-to-date, understanding a wide variety of technologies.",
+          "Interpersonal skills — communication, working alone/in teams, managing expectations of users/managers, facilitating groups."
+        ]
+      },
+      {
+        "heading": "Resistance to Change",
+        "points": [
+          "Reasons: threat to job security, reduction in social satisfaction, reduction of self-esteem and reputation.",
+          "Effects: withholding facts, providing inaccurate data, displaying indifference, and spreading negativity that causes greater unrest.",
+          "Methods to overcome: keep people informed about the effects/benefits of change, transfer affected employees, extend training, and seek employee participation."
+        ]
+      },
+      {
+        "heading": "Roles & Skills of a Project Manager",
+        "points": [
+          "Project planning — identify all project tasks and estimate completion time and cost of each.",
+          "Project scheduling — create a timetable showing tasks, dependencies, and critical tasks; manager must know duration, order, start/end times, and assignments (avoid overload/under-use).",
+          "Project monitoring and controlling — guide, supervise and coordinate the team's workload to meet quality standards; includes structured walkthroughs (peer review of a team member's work).",
+          "Project reporting — create regular progress reports, conduct status meetings, and use Gantt charts to show status graphically."
+        ]
+      },
+      {
+        "heading": "Project Management Issues & Brooks' Law",
+        "points": [
+          "Business issues — every system must solve a real business problem/opportunity; scope creep can occur if it falls short.",
+          "Budget issues — cost overruns often result from unrealistic estimates, incomplete forecasts, or poor monitoring.",
+          "Schedule issues — problems with timetables/milestones can indicate unrecognised dependencies, confusing effort with progress, poor control, personality conflicts, or staff turnover.",
+          "Brooks' Law — adding manpower to a late software project makes it later."
+        ]
+      }
+    ],
+    "flashcards": [
+      {
+        "term": "Agent of change",
+        "def": "A person (internal or external) who helps an organisation transform by focusing on effectiveness, improvement and development; acts as a catalyst and facilitator of change."
+      },
+      {
+        "term": "Consultant (systems analyst role)",
+        "def": "A systems analyst hired specifically to address information systems issues within a business."
+      },
+      {
+        "term": "Structured walkthrough",
+        "def": "A review of a project team member's work by other members of the team."
+      },
+      {
+        "term": "Brooks' Law",
+        "def": "Adding manpower to a late software project makes it later."
+      },
+      {
+        "term": "Project scope creep",
+        "def": "The gradual, uncontrolled expansion of a project's scope, often caused by overly general scope definitions."
+      },
+      {
+        "term": "Four systems analyst skill categories",
+        "def": "Analytical, Management, Technical, and Interpersonal skills."
+      },
+      {
+        "term": "Project scheduling",
+        "def": "Creating a specific timetable showing tasks, task dependencies, and critical tasks that might delay the project."
+      }
+    ],
+    "quiz": [
+      {
+        "q": "According to Hoffer, which systems analyst role focuses on facilitating organisational transformation?",
+        "options": [
+          "Consultant",
+          "Supporting expert",
+          "Agent of change",
+          "Project manager"
+        ],
+        "answer": 2,
+        "explain": "The agent of change role focuses on organisational effectiveness, improvement and development."
+      },
+      {
+        "q": "“Resource management, change management, risk management, project management” describe which skill category?",
+        "options": [
+          "Analytical skills",
+          "Management skills",
+          "Technical skills",
+          "Interpersonal skills"
+        ],
+        "answer": 1,
+        "explain": "These four areas fall under a systems analyst's management skills."
+      },
+      {
+        "q": "Which of the following is NOT listed as a reason for resistance to change?",
+        "options": [
+          "Threat to job security",
+          "Reduction in self-esteem",
+          "Increased salary expectations",
+          "Reduction in social satisfaction"
+        ],
+        "answer": 2,
+        "explain": "The stated reasons are job security, social satisfaction, and self-esteem/reputation — not salary expectations."
+      },
+      {
+        "q": "A ‘structured walkthrough’ refers to:",
+        "options": [
+          "A user training session",
+          "A review of a team member's work by other team members",
+          "A presentation to clients",
+          "A type of software testing"
+        ],
+        "answer": 1,
+        "explain": "It is a peer review activity used during project monitoring and controlling."
+      },
+      {
+        "q": "Brooks' Law states that:",
+        "options": [
+          "More people always finish projects faster",
+          "Adding manpower to a late project makes it later",
+          "Schedules should always include buffer time",
+          "Project managers should avoid Gantt charts"
+        ],
+        "answer": 1,
+        "explain": "This is the classic statement of Brooks' Law about late software projects."
+      },
+      {
+        "q": "Which of these is one of the four roles/responsibilities of a project manager described in the notes?",
+        "options": [
+          "Coding the system",
+          "Project scheduling",
+          "Database design",
+          "UI testing"
+        ],
+        "answer": 1,
+        "explain": "Project planning, scheduling, monitoring/controlling, and reporting are the PM's roles."
+      },
+      {
+        "q": "An effect of employee resistance to change includes:",
+        "options": [
+          "Increased productivity",
+          "Withholding facts and providing inaccurate data",
+          "Faster project completion",
+          "Reduced project costs"
+        ],
+        "answer": 1,
+        "explain": "Resistance can lead employees to withhold facts, give inaccurate data, or display indifference."
+      },
+      {
+        "q": "One method to overcome resistance to change is to:",
+        "options": [
+          "Ignore employee concerns",
+          "Reduce communication with staff",
+          "Seek employee participation",
+          "Remove all training"
+        ],
+        "answer": 2,
+        "explain": "Seeking employee participation is one of the suggested methods to reduce resistance."
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "code": "W03",
+    "title": "Systems Development Life Cycle (SDLC)",
+    "blurb": "SDLC overview, the five phases and their deliverables, and systems development methodology.",
+    "notes": [
+      {
+        "heading": "What is the SDLC?",
+        "points": [
+          "An attempt to establish a structured approach to systems analysis and design; also known as the applications development cycle.",
+          "A traditional methodology, normally used on large projects requiring more than one year of development; can be complicated, expensive, and results may not always satisfy the user.",
+          "Describes the activities and functions that all system developers perform, using a common understanding of phases, activities and milestones."
+        ]
+      },
+      {
+        "heading": "The Five SDLC Phases & Deliverables",
+        "points": [
+          "Systems Planning — begins with a system request; performs a preliminary investigation to evaluate the opportunity/problem. Deliverable: preliminary investigation report.",
+          "Systems Analysis — builds a logical model of the new system via requirement modelling, fact-finding (interview, survey), and documentation. Deliverable: system requirements document.",
+          "Systems Design — creates a physical model satisfying all documented requirements; designs the UI and identifies outputs, inputs and processes. Deliverable: system design specification.",
+          "Systems Implementation — the new system is constructed: programs written, tested, documented, and installed. Deliverable: a completely functioning, documented information system.",
+          "Systems Security and Support — ensures the system is secure, reliable, maintainable and scalable; maintenance corrects errors/adapts to environment changes; enhancements add features; security controls guard against threats."
+        ]
+      },
+      {
+        "heading": "Systems Development Methodology",
+        "points": [
+          "Definition: a standard process followed in an organisation to analyse, design, implement and maintain information systems.",
+          "Importance: ensures consistency, easier estimation of time/cost, eliminates causes of unsuccessful development, reduces time & cost, encourages user involvement, improves quality, produces complete/accurate documentation, and meets user requirements."
+        ]
+      },
+      {
+        "heading": "Waterfall Methodology",
+        "points": [
+          "Waterfall is one way to implement the SDLC — Waterfall ≠ SDLC.",
+          "Main problem: the inflexible division of a project into separate stages; commitments made early are difficult to change.",
+          "Unsuitable if requirements are not well understood or are likely to change."
+        ]
+      }
+    ],
+    "flashcards": [
+      {
+        "term": "SDLC",
+        "def": "Systems Development Life Cycle — a structured approach to systems analysis & design describing activities/functions performed by all developers."
+      },
+      {
+        "term": "Five SDLC phases",
+        "def": "Planning, Analysis, Design, Implementation, and Support & Security."
+      },
+      {
+        "term": "Deliverable of Systems Planning",
+        "def": "Preliminary investigation report."
+      },
+      {
+        "term": "Deliverable of Systems Analysis",
+        "def": "System requirements document."
+      },
+      {
+        "term": "Deliverable of Systems Design",
+        "def": "System design specification."
+      },
+      {
+        "term": "Deliverable of Systems Implementation",
+        "def": "A completely functioning and documented information system."
+      },
+      {
+        "term": "Systems development methodology",
+        "def": "A standard process followed in an organisation to analyse, design, implement and maintain information systems."
+      },
+      {
+        "term": "Waterfall methodology",
+        "def": "One way of implementing the SDLC; uses rigid, sequential stages — difficult to react to changing requirements."
+      }
+    ],
+    "quiz": [
+      {
+        "q": "How many phases does the traditional SDLC model usually include?",
+        "options": [
+          "3",
+          "4",
+          "5",
+          "6"
+        ],
+        "answer": 2,
+        "explain": "Planning, Analysis, Design, Implementation, and Support & Security — five phases."
+      },
+      {
+        "q": "The deliverable of the Systems Analysis phase is the:",
+        "options": [
+          "Preliminary investigation report",
+          "System requirements document",
+          "System design specification",
+          "Functioning information system"
+        ],
+        "answer": 1,
+        "explain": "Systems Analysis produces a system requirements document via requirement modelling and fact-finding."
+      },
+      {
+        "q": "Which statement about the Waterfall methodology is TRUE?",
+        "options": [
+          "Waterfall = SDLC",
+          "Waterfall is highly flexible to changing requirements",
+          "Waterfall divides a project into separate, inflexible stages",
+          "Waterfall has no defined phases"
+        ],
+        "answer": 2,
+        "explain": "Waterfall's main weakness is the rigid division into sequential stages, making it hard to react to change."
+      },
+      {
+        "q": "SDLC is normally used for:",
+        "options": [
+          "Small, quick projects",
+          "Large projects requiring extensive development (often more than a year)",
+          "Only mobile apps",
+          "Only agile teams"
+        ],
+        "answer": 1,
+        "explain": "SDLC is a traditional methodology suited to large, complex, long-duration projects."
+      },
+      {
+        "q": "Which phase involves writing, testing and documenting programs, and installing the system?",
+        "options": [
+          "Planning",
+          "Analysis",
+          "Design",
+          "Implementation"
+        ],
+        "answer": 3,
+        "explain": "Systems Implementation is when the new system is actually constructed and installed."
+      },
+      {
+        "q": "The main purpose of a systems development methodology is to:",
+        "options": [
+          "Increase costs",
+          "Ensure consistency, reduce time/cost, and meet user requirements",
+          "Eliminate the need for documentation",
+          "Replace the project manager"
+        ],
+        "answer": 1,
+        "explain": "A methodology standardises the process to improve consistency, quality and cost/time estimation."
+      },
+      {
+        "q": "During Systems Security and Support, what ensures the system can expand to meet new business requirements?",
+        "options": [
+          "Maintenance",
+          "Scalability",
+          "Enhancements",
+          "Security controls"
+        ],
+        "answer": 1,
+        "explain": "A scalable design can expand to meet new business requirements and volumes."
+      }
+    ]
+  },
+  {
+    "id": 3,
+    "code": "W04",
+    "title": "Planning: Problem Statement & System Request",
+    "blurb": "Project initiation, system requests, problem statements, project scope, and Gantt charts/WBS.",
+    "notes": [
+      {
+        "heading": "Systems Planning Phase",
+        "points": [
+          "Two major steps: Project Initiation (Project Identification) and Preliminary Investigation (Feasibility Study).",
+          "Project initiation begins when someone identifies a need to improve an existing system, or that a new system is needed; most ideas come from outside the IT department (e.g. marketing, accounting)."
+        ]
+      },
+      {
+        "heading": "System Request",
+        "points": [
+          "A formal way of asking the IS department for assistance; documents the business reasons and value expected from the system.",
+          "Might propose enhancements, the correction of problems, or development of an entirely new system.",
+          "Systems Review Committee evaluates requests with a broader viewpoint — establishes priorities more effectively and is less affected by individual bias, but action must wait until the committee meets and may suffer from departmental favouritism or political delays.",
+          "Five common reasons for system requests: Improve service, Better performance, More information, Stronger controls, Reduced costs."
+        ]
+      },
+      {
+        "heading": "Problem Statement & Objectives",
+        "points": [
+          "A problem statement summarises the current problem(s) in a paragraph or two, followed by a series of issues — the current situation.",
+          "Issues are followed by objectives — goals matching the issues point-by-point; objectives represent the desired situation.",
+          "Relative importance of issues/objectives is best determined by users (domain experts), often via a weighting technique; each objective is used to create a user requirement."
+        ]
+      },
+      {
+        "heading": "Project Scope & Constraints",
+        "points": [
+          "Project scope defines the specific boundaries of the project — it can be very general or very specific.",
+          "Scope can be organised into Must Do, Should Do, Could Do, and Won't Do lists; very general scope definitions risk 'project scope creep'.",
+          "A constraint is a requirement/condition the system must satisfy (hardware, software, time, policy, law, or cost)."
+        ]
+      },
+      {
+        "heading": "Gantt Chart & WBS",
+        "points": [
+          "A Gantt chart is a horizontal bar chart graphically displaying time relationships between project tasks; effective for communicating schedules. It does NOT indicate activity dependencies.",
+          "Horizontal axis = time/duration; vertical axis = activities ordered by start date; bar length = duration; darkened portion = completed work.",
+          "Colour coding: black bars = summary tasks/phases; red bars = critical tasks (delay extends the project); blue bars = non-critical tasks (have slack); red/blue arrows = prerequisites; teal diamonds = milestones.",
+          "Work Breakdown Structure (WBS) — dividing the project into manageable tasks via hierarchical decomposition (phase → activity → task)."
+        ]
+      },
+      {
+        "heading": "Preliminary Investigation",
+        "points": [
+          "The analyst studies the system request, gathers facts about the problem/opportunity, project scope/constraints, benefits, and estimated time/cost.",
+          "When meeting managers and users, focus on improvements and enhancements, not problems.",
+          "The end product is a preliminary investigation report to management: Introduction, Systems Request Summary, Findings, Case for Action, Project Roles, Time & Cost Estimates, Expected Benefits, and Appendix."
+        ]
+      }
+    ],
+    "flashcards": [
+      {
+        "term": "System request",
+        "def": "A formal document asking the IS department for assistance; documents the business reasons and expected value of a system."
+      },
+      {
+        "term": "Systems Review Committee",
+        "def": "A committee that evaluates system requests with a broader viewpoint to set priorities; can suffer delays and departmental bias."
+      },
+      {
+        "term": "Five reasons for system request",
+        "def": "Improve service, Better performance, More information, Stronger controls, Reduced costs."
+      },
+      {
+        "term": "Project scope creep",
+        "def": "The risk that a project's scope gradually expands when it has been defined too generally."
+      },
+      {
+        "term": "Gantt chart",
+        "def": "A horizontal bar chart showing the time relationships between project tasks; does NOT show task dependencies."
+      },
+      {
+        "term": "Work Breakdown Structure (WBS)",
+        "def": "A hierarchical decomposition of a project into phases, activities, and tasks."
+      },
+      {
+        "term": "Preliminary investigation report",
+        "def": "The end product of the preliminary investigation, presented to management with findings and recommendations."
+      },
+      {
+        "term": "Problem statement",
+        "def": "Paragraph(s) summarising the current problem (issues), followed by objectives describing the desired situation."
+      }
+    ],
+    "quiz": [
+      {
+        "q": "A system request might propose all of the following EXCEPT:",
+        "options": [
+          "Enhancement of an existing system",
+          "Correction of problems",
+          "Development of a new information system",
+          "Termination of the IT department"
+        ],
+        "answer": 3,
+        "explain": "System requests propose new systems, enhancements, or fixes — not eliminating the IT department."
+      },
+      {
+        "q": "Which of the following is NOT one of the five common reasons for system requests?",
+        "options": [
+          "Improve service",
+          "Better performance",
+          "Hire more staff",
+          "Reduced costs"
+        ],
+        "answer": 2,
+        "explain": "The five reasons are improve service, better performance, more information, stronger controls, and reduced costs."
+      },
+      {
+        "q": "A Gantt chart's horizontal axis represents:",
+        "options": [
+          "Activities",
+          "Time and duration",
+          "Cost",
+          "Dependencies"
+        ],
+        "answer": 1,
+        "explain": "The horizontal axis shows time/duration; the vertical axis lists activities."
+      },
+      {
+        "q": "On a Gantt chart, what do teal diamonds represent?",
+        "options": [
+          "Critical tasks",
+          "Non-critical tasks",
+          "Milestones",
+          "Summary tasks"
+        ],
+        "answer": 2,
+        "explain": "Teal diamonds signify milestones — the end of a significant task or deliverable."
+      },
+      {
+        "q": "In project scope definition, “Must Do, Should Do, Could Do, Won't Do” is used to:",
+        "options": [
+          "Assign team roles",
+          "Define project scope and priorities",
+          "Estimate development costs",
+          "Schedule meetings"
+        ],
+        "answer": 1,
+        "explain": "This list helps analysts define and prioritise the boundaries of a project."
+      },
+      {
+        "q": "A constraint on a system can involve:",
+        "options": [
+          "Only hardware",
+          "Only software",
+          "Hardware, software, time, policy, law, or cost",
+          "Only budget"
+        ],
+        "answer": 2,
+        "explain": "Constraints can involve a wide range of factors, not just one category."
+      },
+      {
+        "q": "The Work Breakdown Structure (WBS) is best described as:",
+        "options": [
+          "A flat list of tasks",
+          "A hierarchical decomposition of a project into phases, activities & tasks",
+          "A type of feasibility study",
+          "A coding standard"
+        ],
+        "answer": 1,
+        "explain": "WBS divides a project hierarchically to ensure smooth transitions between tasks."
+      },
+      {
+        "q": "During preliminary investigation, interactions with managers and users should focus on:",
+        "options": [
+          "Problems and blame",
+          "Improvements and enhancements",
+          "Budget cuts",
+          "Staff layoffs"
+        ],
+        "answer": 1,
+        "explain": "The notes specifically state to focus on improvements and enhancements, not problems."
+      },
+      {
+        "q": "“Issues” in a problem statement represent:",
+        "options": [
+          "The desired future state",
+          "The current situation",
+          "The project budget",
+          "The project team"
+        ],
+        "answer": 1,
+        "explain": "Issues describe the current situation; objectives describe the desired situation."
+      }
+    ]
+  },
+  {
+    "id": 4,
+    "code": "W05",
+    "title": "Feasibility Study",
+    "blurb": "Technical, operational (PIECES), schedule and economic feasibility, plus cost & benefit classifications.",
+    "notes": [
+      {
+        "heading": "Why Feasibility Study?",
+        "points": [
+          "A feasibility study determines whether a project has a reasonable chance of success.",
+          "All projects would be feasible only if there were no tight budget or time constraints — in reality, both exist.",
+          "Order of preliminary investigation: understand the problem/opportunity → define aims/objectives/scope → fact-finding → feasibility study (technical, economic, schedule, operational) → present recommendations to management."
+        ]
+      },
+      {
+        "heading": "Technical & Operational Feasibility",
+        "points": [
+          "Technical feasibility — does the organisation have (or can it acquire) the technology resources to develop, install, and operate the system? Considers whether the technology is practical, currently possessed, and whether expertise/schedule are reasonable.",
+          "Operational feasibility — assesses the degree to which the proposed system solves business problems or exploits opportunities, and whether users will accept and use it effectively.",
+          "The PIECES framework helps identify operational problems and their urgency."
+        ]
+      },
+      {
+        "heading": "The PIECES Framework",
+        "points": [
+          "Performance — does the current mode provide adequate throughput/response time? Will the new system be faster/more productive?",
+          "Information — does the current mode give end users/managers timely, accurate, pertinent, well-formatted information?",
+          "Economy — is the current mode cost-effective? Could costs be reduced or benefits increased?",
+          "Control — does the current mode offer effective controls against fraud, and guarantee accuracy/security of data?",
+          "Efficiency — does the current mode make maximum use of available resources (people, time, forms)?",
+          "Services — does the current mode provide reliable, flexible, and expandable service?"
+        ]
+      },
+      {
+        "heading": "Schedule & Economic Feasibility",
+        "points": [
+          "Schedule feasibility — assesses whether the project's timeframe and completion dates meet organisational deadlines/constraints (e.g. given 6 weeks, need only 5 → feasible).",
+          "Economic feasibility — two tests: (1) is the anticipated benefit greater than the projected cost? (cost-benefit analysis), and (2) does the organisation have adequate cash flow to fund the project during development?",
+          "Cost-benefit analysis identifies financial benefits and costs; performed during preliminary investigation, project evaluation, and management recommendations."
+        ]
+      },
+      {
+        "heading": "Cost Classifications",
+        "points": [
+          "Tangible vs Intangible — tangible costs have a specific dollar value (salaries, hardware/software); intangible costs cannot be easily calculated (customer dissatisfaction, lowered morale).",
+          "Direct vs Indirect — direct costs are tied to a specific system (project team salaries, hardware purchase); indirect costs are overhead not tied to one system (network admin salaries, copier rental, insurance).",
+          "Fixed vs Variable — fixed costs stay constant regardless of activity (salaries, hardware rentals); variable costs depend on activity level (paper, supplies, phone charges).",
+          "Developmental vs Operational — developmental costs occur once during development (salaries, software purchase, initial training, hardware); operational costs continue after implementation (maintenance, ongoing training, license fees, communications)."
+        ]
+      },
+      {
+        "heading": "Benefit Classifications & Cost-Benefit Ratio",
+        "points": [
+          "Benefits can be classified the same way as costs (tangible/intangible, direct/indirect, fixed/variable, developmental/operational).",
+          "Positive benefits — a direct result of the new IS (increased revenue, improved services, higher morale, better management).",
+          "Cost-avoidance benefits — expenses that would be necessary if the new system were NOT installed (e.g. avoiding new hires, avoiding hardware replacement).",
+          "When comparing solutions, pick the one with the HIGHEST cost-benefit ratio."
+        ]
+      }
+    ],
+    "flashcards": [
+      {
+        "term": "PIECES framework",
+        "def": "Performance, Information, Economy, Control, Efficiency, Services — used to identify operational problems and their urgency."
+      },
+      {
+        "term": "Technical feasibility",
+        "def": "Whether the organisation has (or can acquire) the technology resources to develop, install and operate the system."
+      },
+      {
+        "term": "Schedule feasibility",
+        "def": "Whether the project's timeframe and completion dates meet organisational deadlines and constraints."
+      },
+      {
+        "term": "Economic feasibility",
+        "def": "Two tests: anticipated benefits exceed projected costs (cost-benefit analysis), and adequate cash flow exists during development."
+      },
+      {
+        "term": "Tangible cost",
+        "def": "A cost for which a specific dollar value can be assigned (e.g. salaries, hardware purchases)."
+      },
+      {
+        "term": "Intangible cost",
+        "def": "A cost whose dollar value cannot be easily calculated (e.g. customer dissatisfaction, lowered employee morale)."
+      },
+      {
+        "term": "Cost-avoidance benefit",
+        "def": "Expenses that would be necessary if the new system were NOT installed (e.g. avoiding hiring new staff)."
+      },
+      {
+        "term": "Positive benefit",
+        "def": "A benefit that is a direct result of the new information system (e.g. increased revenue, improved services)."
+      },
+      {
+        "term": "Developmental cost",
+        "def": "A one-time cost incurred only during the development or acquisition of the system."
+      },
+      {
+        "term": "Operational cost",
+        "def": "An ongoing cost incurred after the system is implemented (e.g. maintenance, license fees)."
+      }
+    ],
+    "quiz": [
+      {
+        "q": "Which feasibility type asks “Does the organisation have adequate cash flow to fund the project?”",
+        "options": [
+          "Technical",
+          "Operational",
+          "Schedule",
+          "Economic"
+        ],
+        "answer": 3,
+        "explain": "Adequate cash flow during development is one of the two tests of economic feasibility."
+      },
+      {
+        "q": "In the PIECES framework, the ‘C’ stands for:",
+        "options": [
+          "Cost",
+          "Control",
+          "Communication",
+          "Coding"
+        ],
+        "answer": 1,
+        "explain": "PIECES = Performance, Information, Economy, Control, Efficiency, Services."
+      },
+      {
+        "q": "A cost whose dollar value cannot easily be calculated, such as lowered employee morale, is classified as:",
+        "options": [
+          "Tangible",
+          "Intangible",
+          "Direct",
+          "Fixed"
+        ],
+        "answer": 1,
+        "explain": "Intangible costs cannot be assigned a specific dollar value."
+      },
+      {
+        "q": "“Handling work with current staff instead of hiring new employees” is an example of a:",
+        "options": [
+          "Positive benefit",
+          "Cost-avoidance benefit",
+          "Intangible cost",
+          "Direct cost"
+        ],
+        "answer": 1,
+        "explain": "Cost-avoidance benefits are expenses avoided by installing the new system."
+      },
+      {
+        "q": "Operational feasibility primarily assesses:",
+        "options": [
+          "Whether technology can be acquired",
+          "Whether the proposed system solves business problems and will be accepted by users",
+          "Whether the schedule deadline can be met",
+          "Whether costs exceed the budget"
+        ],
+        "answer": 1,
+        "explain": "Operational feasibility looks at how well the system addresses business problems/opportunities and user acceptance."
+      },
+      {
+        "q": "A monthly fee for maintaining a company's website would be classified as:",
+        "options": [
+          "Developmental, fixed, direct",
+          "Operational, fixed, indirect",
+          "Developmental, variable, direct",
+          "Operational, variable, direct"
+        ],
+        "answer": 1,
+        "explain": "This recurring fee is operational, fixed (constant), and indirect (overhead) per the example given in the notes."
+      },
+      {
+        "q": "Cost-benefit analysis is performed during all of the following EXCEPT:",
+        "options": [
+          "Conducting a preliminary investigation",
+          "Evaluating a project",
+          "Making recommendations to management",
+          "After the system has been decommissioned"
+        ],
+        "answer": 3,
+        "explain": "Cost-benefit analysis happens during investigation, evaluation, and recommendation — not after decommissioning."
+      },
+      {
+        "q": "When choosing among multiple solutions using cost-benefit ratios, you should pick the solution with:",
+        "options": [
+          "The lowest ratio",
+          "The highest ratio",
+          "A ratio of exactly 1",
+          "The lowest cost regardless of benefit"
+        ],
+        "answer": 1,
+        "explain": "The solution offering the highest cost-benefit ratio is preferred."
+      },
+      {
+        "q": "In the PIECES framework, ‘Efficiency’ relates to:",
+        "options": [
+          "Fraud protection",
+          "Maximum use of available resources (people, time, forms)",
+          "Cost reduction only",
+          "Information accuracy only"
+        ],
+        "answer": 1,
+        "explain": "Efficiency examines whether resources like people, time and forms are used to their fullest."
+      }
+    ]
+  },
+  {
+    "id": 5,
+    "code": "W06",
+    "title": "Requirements Analysis & Fact-Finding",
+    "blurb": "Fact-finding techniques, the requirement-gathering process, and types of requirements (SRS).",
+    "notes": [
+      {
+        "heading": "Requirements Analysis Overview",
+        "points": [
+          "Also known as the Fact-Finding Process or Requirement Elicitation: the purpose is to find/gather requirements for the system to be developed.",
+          "Key idea: “once stated, it has to be met.”",
+          "Six questions asked in search of facts: Who, What, Where, When, How, Why."
+        ]
+      },
+      {
+        "heading": "Seven Steps of Requirement Gathering",
+        "points": [
+          "1) Determine the audience/target respondent. 2) Establish fact-finding objectives. 3) Develop questions. 4) Preparation. 5) Conducting. 6) Documentation. 7) Evaluation."
+        ]
+      },
+      {
+        "heading": "Six Fact-Finding Techniques",
+        "points": [
+          "Interview — a planned, directed conversation to obtain information; seek opinions (often more important than facts). Seven steps: determine people to interview, establish objectives, develop questions (open-ended for spontaneous responses, close-ended to verify facts, range-of-response using a scale), prepare (limit to 1 hour, confirm via email, request samples), conduct (introduce yourself, engaged listening), document (minimal note-taking, record quickly, send a thank-you memo), and evaluate (identify possible biases).",
+          "Document review — reviews existing system documentation, forms (blank and completed), and software documentation to discover current information requirements.",
+          "Observation — aims to see what really happens (not what people say); can be open-ended or scheduled; must consider the Hawthorne Effect (productivity seems to improve when workers know they are being observed).",
+          "Sampling — purposive/selective sampling techniques: systematic (e.g. every 10th customer), stratified (e.g. 5 customers from each of 4 postal codes), random (any 20 customers); goal is to represent the overall population accurately.",
+          "Research — journals, periodicals, books, internet sites, vendors, independent firms, newsgroups, professional meetings, and site visits.",
+          "Surveys and questionnaires — obtain views from many people for statistical analysis (postal, web, email); guidelines include brief & clear instructions, logical question order, simple wording, avoiding leading questions, limiting negative questions, including a general comments section, and testing in advance."
+        ]
+      },
+      {
+        "heading": "Recording Facts & CASE Tools",
+        "points": [
+          "Record information as soon as you obtain it, using the simplest method, so findings can be understood by others and coordinated together.",
+          "CASE (Computer-Aided Systems Engineering) tools support development: Upper CASE tools support modelling and produce a logical design; Lower CASE tools speed development by generating source code from the logical model.",
+          "Other recording tools: word processing (documentation, forms), spreadsheets (track numeric/financial data, charts), databases (manage project details, queries, reports), presentation graphics, and personal information managers."
+        ]
+      },
+      {
+        "heading": "Types of Requirements & the SRS",
+        "points": [
+          "Functional requirements — describe what a system must do: processes, interfaces, and data it must hold (e.g. ‘the system shall allow the user to log out / register’).",
+          "Non-functional requirements — specify criteria to judge system operation rather than specific behaviours, e.g. response times, security, testability, maintainability, scalability (e.g. auto logout after 20 seconds idle).",
+          "Other groups: Architectural requirements (system structure/behaviour), Business requirements (high-level organisational goals), System/Technical requirements (hardware, software, network infrastructure), User requirements (stakeholder needs/interactions), Security requirements (authorisation levels, encryption), and User Interface requirements (colour, language, design criteria).",
+          "Deliverable: System Requirements Specification (SRS) — a structured collection containing the finalised requirements of a system for design."
+        ]
+      }
+    ],
+    "flashcards": [
+      {
+        "term": "Six questions of fact-finding",
+        "def": "Who, What, Where, When, How, Why."
+      },
+      {
+        "term": "Hawthorne Effect",
+        "def": "The phenomenon where productivity appears to improve simply because workers know they are being observed."
+      },
+      {
+        "term": "Open-ended question (interview)",
+        "def": "A question that encourages spontaneous, unstructured responses."
+      },
+      {
+        "term": "Close-ended question (interview)",
+        "def": "A question that limits the response and is used to verify facts."
+      },
+      {
+        "term": "Functional requirement",
+        "def": "Describes what the system must do, e.g. 'the system shall allow the user to log out'."
+      },
+      {
+        "term": "Non-functional requirement",
+        "def": "Specifies criteria to judge system operation (response time, security, scalability, etc.) rather than specific behaviours."
+      },
+      {
+        "term": "System Requirements Specification (SRS)",
+        "def": "A structured document containing the finalised requirements of a system, used for design."
+      },
+      {
+        "term": "CASE tools",
+        "def": "Computer-Aided Systems Engineering tools; Upper CASE supports modelling/logical design, Lower CASE generates source code."
+      },
+      {
+        "term": "Stratified sampling",
+        "def": "Selecting items from each of several distinct groups (e.g. 5 customers from each of 4 postal codes)."
+      },
+      {
+        "term": "Systematic sampling",
+        "def": "Selecting items at a fixed interval, e.g. every tenth customer for review."
+      }
+    ],
+    "quiz": [
+      {
+        "q": "Which fact-finding technique aims to “see what really happens, not what people say happens”?",
+        "options": [
+          "Interview",
+          "Observation",
+          "Questionnaire",
+          "Research"
+        ],
+        "answer": 1,
+        "explain": "Observation involves directly watching processes rather than relying on what people report."
+      },
+      {
+        "q": "The Hawthorne Effect refers to:",
+        "options": [
+          "A type of data flow diagram",
+          "Productivity improving because workers know they are being observed",
+          "A coding standard",
+          "A type of system request"
+        ],
+        "answer": 1,
+        "explain": "It's a key consideration when conducting observation as a fact-finding technique."
+      },
+      {
+        "q": "“On a scale of 1 to 10, how effective was your training?” is an example of which type of interview question?",
+        "options": [
+          "Open-ended",
+          "Close-ended",
+          "Range-of-response",
+          "Leading"
+        ],
+        "answer": 2,
+        "explain": "Range-of-response questions limit answers to a defined scale."
+      },
+      {
+        "q": "“The system shall allow the user to register” is an example of a:",
+        "options": [
+          "Non-functional requirement",
+          "Functional requirement",
+          "Security requirement",
+          "Business requirement"
+        ],
+        "answer": 1,
+        "explain": "It describes a capability/behaviour the system must have — a functional requirement."
+      },
+      {
+        "q": "“The system must automatically log out the user after 20 seconds of idle time” is an example of a:",
+        "options": [
+          "Functional requirement",
+          "Non-functional (security) requirement",
+          "Business requirement",
+          "Architectural requirement"
+        ],
+        "answer": 1,
+        "explain": "This describes a quality/security criterion rather than a core function — a non-functional requirement."
+      },
+      {
+        "q": "Selecting “every tenth customer for review” is an example of:",
+        "options": [
+          "Random sampling",
+          "Systematic sampling",
+          "Stratified sampling",
+          "Purposive sampling"
+        ],
+        "answer": 1,
+        "explain": "Systematic sampling selects items at a regular interval."
+      },
+      {
+        "q": "Which CASE tool category helps speed up development by generating source code from a logical model?",
+        "options": [
+          "Upper CASE",
+          "Lower CASE",
+          "Middle CASE",
+          "Hybrid CASE"
+        ],
+        "answer": 1,
+        "explain": "Lower CASE tools generate source code based on the logical model."
+      },
+      {
+        "q": "The final deliverable that contains all finalised requirements for system design is called the:",
+        "options": [
+          "Preliminary Investigation Report",
+          "Gantt Chart",
+          "System Requirements Specification (SRS)",
+          "Data Dictionary"
+        ],
+        "answer": 2,
+        "explain": "The SRS is the structured collection of finalised requirements for design."
+      },
+      {
+        "q": "How many fact-finding techniques are listed in this topic?",
+        "options": [
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "answer": 2,
+        "explain": "Interview, Document review, Observation, Sampling, Research, Surveys/Questionnaires — six techniques."
+      },
+      {
+        "q": "A key guideline for designing questionnaires is to:",
+        "options": [
+          "Use leading questions to guide responses",
+          "Avoid leading questions and use simple wording",
+          "Make all questions open-ended",
+          "Avoid logical ordering of questions"
+        ],
+        "answer": 1,
+        "explain": "Good questionnaires avoid leading questions and use clear, simply worded items in logical order."
+      }
+    ]
+  },
+  {
+    "id": 6,
+    "code": "W07",
+    "title": "Logical Modelling: Data Flow Diagrams",
+    "blurb": "DFD components, the context diagram, leveling/balancing, and common diagramming mistakes.",
+    "notes": [
+      {
+        "heading": "Purpose of Data Flow Diagrams",
+        "points": [
+          "Shows the processes that data undergoes in a system.",
+          "Shows how data moves and changes through an information system in a graphical, top-down fashion.",
+          "Produces a logical model of an information system in a simple, direct way."
+        ]
+      },
+      {
+        "heading": "DFD Components & Symbols",
+        "points": [
+          "External Entities (Source & Sink / Terminators) — a person, department, outside organisation, or other IS that provides data to or receives data from the system; named using a singular noun. A source supplies data (origin); a sink receives data (destination).",
+          "Process (Bubble/Transform) — modifies/changes data from one form to another; named with an active verb followed by a singular noun; a diagram should have no more than nine process symbols.",
+          "Data Flow — represents the transfer of data among data stores, sources/sinks, and processes; can be a specific piece of data or a set of data; detailed contents are not shown; named with adjective(s) + a singular noun.",
+          "Data Store — a data repository used when a process needs to use stored data later; only processes may connect to data stores; named with a plural noun."
+        ]
+      },
+      {
+        "heading": "Context Diagram",
+        "points": [
+          "A DFD of the scope of an organisational system showing the system boundaries, external entities, and major information flows between them and the system.",
+          "Is the top-level view: has ONE process symbol representing the entire IS, external entities around the perimeter of the page, data flows connecting entities to the process, and NO data stores shown.",
+          "Steps: (1) Identify the process — the name of the system. (2) Identify external entities (stakeholders) and place them around the perimeter. (3) Identify data flows, following naming conventions and avoiding direct entity-to-entity flows."
+        ]
+      },
+      {
+        "heading": "Guidelines for Drawing DFDs",
+        "points": [
+          "Fit the context diagram on one page; use the IS name as the process name; use unique names within each symbol set; do not cross lines; give each process a unique name and reference number; ensure the model is accurate, easy to understand, and meets users' needs."
+        ]
+      },
+      {
+        "heading": "Leveling, Balancing & Lower-Level Diagrams",
+        "points": [
+          "Lower-level (child) diagrams are 'exploded' from a parent diagram — also called exploding, partitioning, or decomposing.",
+          "Leveled — drawn in a series of increasingly detailed diagrams until the desired detail is reached.",
+          "Balanced — consistency is maintained among the entire series of diagrams (the child diagram has the same input/output flows as the parent process).",
+          "Steps to draw a Level 0 DFD: (1) Identify related processes (main functionalities/sub-modules). (2) Identify data flows to/from external entities and processes, and identify any data stores needed."
+        ]
+      },
+      {
+        "heading": "Common DFD Mistakes",
+        "points": [
+          "Black hole — a process has input flows but no output flows.",
+          "Miracle — a process has output flows but no input flows.",
+          "Grey hole — a process's outputs are greater than what its inputs could produce.",
+          "Other mistakes: a data flow moving directly from a source to a data store (must go through a process), or directly from a source to a sink (entity to entity) without going through a process."
+        ]
+      }
+    ],
+    "flashcards": [
+      {
+        "term": "External entity (DFD)",
+        "def": "A person, department, organisation, or other system that provides data to or receives data from the system (source/sink); named in singular form."
+      },
+      {
+        "term": "Process (DFD symbol)",
+        "def": "A 'bubble'/transform that modifies data; named with an active verb + singular noun; a diagram should have no more than 9."
+      },
+      {
+        "term": "Data store (DFD)",
+        "def": "A data repository; only processes can connect to it; named with a plural noun."
+      },
+      {
+        "term": "Context Diagram",
+        "def": "The top-level DFD with ONE process representing the whole system, external entities around the perimeter, and NO data stores shown."
+      },
+      {
+        "term": "Black hole (DFD error)",
+        "def": "A process that has input flows but no output flows."
+      },
+      {
+        "term": "Miracle (DFD error)",
+        "def": "A process that has output flows but no input flows."
+      },
+      {
+        "term": "Grey hole (DFD error)",
+        "def": "A process whose outputs are greater than what its inputs could produce."
+      },
+      {
+        "term": "Leveling vs Balancing",
+        "def": "Leveling = decomposing diagrams into increasing detail; Balancing = keeping consistent inputs/outputs between parent and child diagrams."
+      }
+    ],
+    "quiz": [
+      {
+        "q": "How many process symbols does a Context Diagram contain?",
+        "options": [
+          "None",
+          "One, representing the entire system",
+          "As many as needed",
+          "Exactly four"
+        ],
+        "answer": 1,
+        "explain": "A context diagram shows a single process symbol for the whole system."
+      },
+      {
+        "q": "Which DFD component is named using a plural noun?",
+        "options": [
+          "External entity",
+          "Process",
+          "Data flow",
+          "Data store"
+        ],
+        "answer": 3,
+        "explain": "Data stores are named with a plural noun consisting of adjectives and a noun."
+      },
+      {
+        "q": "A process that has input flows but no output flows is called a:",
+        "options": [
+          "Miracle",
+          "Black hole",
+          "Grey hole",
+          "Sink"
+        ],
+        "answer": 1,
+        "explain": "This is the 'black hole' DFD mistake — data goes in but nothing comes out."
+      },
+      {
+        "q": "A process that has output flows but no input flows is called a:",
+        "options": [
+          "Black hole",
+          "Miracle",
+          "Grey hole",
+          "Source"
+        ],
+        "answer": 1,
+        "explain": "This is the 'miracle' DFD mistake — outputs appear from nowhere."
+      },
+      {
+        "q": "In a Context Diagram, which symbol is placed around the perimeter of the page?",
+        "options": [
+          "Data stores",
+          "Processes",
+          "External entities",
+          "Data flows"
+        ],
+        "answer": 2,
+        "explain": "External entities surround the single central process on a context diagram."
+      },
+      {
+        "q": "A DFD process name typically consists of:",
+        "options": [
+          "A noun only",
+          "An active verb followed by a singular noun",
+          "A plural noun",
+          "An adjective only"
+        ],
+        "answer": 1,
+        "explain": "Processes are named to identify the function they accomplish, e.g. 'Register Customer'."
+      },
+      {
+        "q": "Which of these is NOT shown in a Context Diagram?",
+        "options": [
+          "External entities",
+          "Data flows",
+          "The single system process",
+          "Data stores"
+        ],
+        "answer": 3,
+        "explain": "Context diagrams deliberately exclude data stores."
+      },
+      {
+        "q": "‘Balanced’ diagrams in DFD leveling mean:",
+        "options": [
+          "The child diagram has the same input/output flows as the parent process",
+          "Every diagram has exactly 9 processes",
+          "Diagrams use only straight lines",
+          "Data flows are shown twice"
+        ],
+        "answer": 0,
+        "explain": "Balancing ensures consistency between a parent process and its exploded child diagram."
+      },
+      {
+        "q": "According to DFD guidelines, a diagram should have no more than how many process symbols?",
+        "options": [
+          "5",
+          "7",
+          "9",
+          "12"
+        ],
+        "answer": 2,
+        "explain": "The guideline states a diagram should have no more than nine process symbols."
+      }
+    ]
+  },
+  {
+    "id": 7,
+    "code": "W08",
+    "title": "Conceptual Data Modelling: Data Dictionary & ERD",
+    "blurb": "Data dictionary entries and notation, plus ERDs, relationship types, and cardinality.",
+    "notes": [
+      {
+        "heading": "What is a Data Dictionary?",
+        "points": [
+          "Also known as a data repository — a reference work of metadata (data about data) compiled by systems analysts to guide analysis and design.",
+          "A central storehouse of information about the system's data; confirms what each term means to different people in the organisation.",
+          "Uses: provide documentation, eliminate redundancy, validate the DFD for completeness & accuracy, provide a starting point for developing screens/reports, determine the contents of data stores, and develop the logic for DFD processes."
+        ]
+      },
+      {
+        "heading": "Data Dictionary Entries",
+        "points": [
+          "External Entity — Name (as on DFD), Description, Input data flows, Output data flows.",
+          "Process — Name and number (as on DFD), Description, Input/Output data flows, and a Process description documented in Structured English / pseudocode.",
+          "Data Flow — Name, Description, Origin/Source, Destination/Sink, and Data structure (also known as a record).",
+          "Data Store — Name (as on DFD), Description, Input/Output data flows, and Data structure."
+        ]
+      },
+      {
+        "heading": "Data Structure Notation",
+        "points": [
+          "= means 'is composed of'.",
+          "+ means 'and'.",
+          "{ } indicates repetitive elements, repeating groups, or tables.",
+          "[ ] represents an either/or situation.",
+          "( ) represents an optional element."
+        ]
+      },
+      {
+        "heading": "Data Element",
+        "points": [
+          "The smallest unit of data; described by characteristics such as Type (e.g. Alphanumeric), Length, and Output format."
+        ]
+      },
+      {
+        "heading": "Entity Relationship Diagram (ERD)",
+        "points": [
+          "A model that shows the logical relationships and interactions among system entities; provides an overall view of the system and a blueprint for creating physical data structures.",
+          "Drawing an ERD: first list the entities identified during systems analysis, then consider the nature of the relationships that link them."
+        ]
+      },
+      {
+        "heading": "Types of Relationships & Cardinality",
+        "points": [
+          "One-to-one (1:1) — exactly one occurrence of the second entity exists for each instance of the first entity.",
+          "One-to-many (1:M) — one occurrence of the first entity can relate to many instances of the second, but each instance of the second relates to only one instance of the first.",
+          "Many-to-many (M:N) — one instance of either entity can relate to many instances of the other; the linking transaction is often an associative entity with its own attributes (e.g. ORDER LINE between ORDER and PRODUCT).",
+          "Cardinality — describes the numeric relationship between two entities; commonly shown using crow's foot notation (circles, bars, and symbols describing possibilities)."
+        ]
+      }
+    ],
+    "flashcards": [
+      {
+        "term": "Data dictionary",
+        "def": "A central storehouse/reference of metadata about a system's data, compiled by analysts to guide analysis and design."
+      },
+      {
+        "term": "'=' in data structure notation",
+        "def": "Means 'is composed of'."
+      },
+      {
+        "term": "'+' in data structure notation",
+        "def": "Means 'and'."
+      },
+      {
+        "term": "'{ }' in data structure notation",
+        "def": "Indicates repetitive elements / repeating groups / tables."
+      },
+      {
+        "term": "'[ ]' in data structure notation",
+        "def": "Represents an either/or situation."
+      },
+      {
+        "term": "'( )' in data structure notation",
+        "def": "Represents an optional element."
+      },
+      {
+        "term": "One-to-many relationship (1:M)",
+        "def": "One occurrence of the first entity relates to many instances of the second, but each second-entity instance relates to only one first-entity instance."
+      },
+      {
+        "term": "Many-to-many relationship (M:N)",
+        "def": "One instance of either entity can relate to many instances of the other; often modelled with an associative entity (e.g. ORDER LINE)."
+      },
+      {
+        "term": "Cardinality",
+        "def": "The numeric relationship between two entities, commonly shown using crow's foot notation."
+      },
+      {
+        "term": "Associative entity",
+        "def": "An entity (with its own attributes) that joins two entities in a many-to-many relationship, e.g. ORDER LINE between ORDER and PRODUCT."
+      }
+    ],
+    "quiz": [
+      {
+        "q": "In data dictionary notation, what does '+' mean?",
+        "options": [
+          "Optional element",
+          "‘And’",
+          "Either/or",
+          "Repeating group"
+        ],
+        "answer": 1,
+        "explain": "'+' is used to join components meaning 'and'."
+      },
+      {
+        "q": "Which symbol represents an optional element in data structure notation?",
+        "options": [
+          "{ }",
+          "[ ]",
+          "( )",
+          "="
+        ],
+        "answer": 2,
+        "explain": "Parentheses '( )' denote an element that is optional."
+      },
+      {
+        "q": "A relationship where one customer can place many orders, but each order belongs to only one customer, is:",
+        "options": [
+          "One-to-one",
+          "One-to-many",
+          "Many-to-many",
+          "Zero-to-many"
+        ],
+        "answer": 1,
+        "explain": "This is the classic one-to-many (1:M) relationship."
+      },
+      {
+        "q": "An associative entity (like ORDER LINE) typically appears in which type of relationship?",
+        "options": [
+          "One-to-one",
+          "One-to-many",
+          "Many-to-many",
+          "Zero-to-one"
+        ],
+        "answer": 2,
+        "explain": "Many-to-many relationships often need an associative entity with its own attributes."
+      },
+      {
+        "q": "Crow's foot notation is commonly used to indicate:",
+        "options": [
+          "Data flow direction",
+          "Cardinality between entities",
+          "Process numbering",
+          "Data dictionary structure"
+        ],
+        "answer": 1,
+        "explain": "Crow's foot notation uses circles, bars and symbols to express cardinality."
+      },
+      {
+        "q": "Which of these is NOT listed as a use of a data dictionary?",
+        "options": [
+          "Eliminate redundancy",
+          "Validate the DFD for completeness & accuracy",
+          "Replace the need for an ERD entirely",
+          "Provide a starting point for developing screens/reports"
+        ],
+        "answer": 2,
+        "explain": "A data dictionary complements, but does not replace, an ERD."
+      },
+      {
+        "q": "A process entry in a data dictionary typically documents detailed steps using:",
+        "options": [
+          "Crow's foot notation",
+          "Structured English / pseudocode",
+          "Gantt charts",
+          "Cost-benefit ratios"
+        ],
+        "answer": 1,
+        "explain": "Process descriptions in a data dictionary are written in Structured English / pseudocode."
+      },
+      {
+        "q": "The '{ }' symbol in data structure notation indicates:",
+        "options": [
+          "An optional element",
+          "Repeating groups/tables",
+          "An either/or choice",
+          "A composition relationship"
+        ],
+        "answer": 1,
+        "explain": "Curly braces denote repetitive elements such as repeating groups or tables."
+      },
+      {
+        "q": "A data element's 'characteristics' typically include:",
+        "options": [
+          "Type, Length, Output format",
+          "Cost and Benefit",
+          "Risk and Schedule",
+          "Cardinality and Crow's foot"
+        ],
+        "answer": 0,
+        "explain": "Data elements are described by their type (e.g. alphanumeric), length, and output format."
+      }
+    ]
+  },
+  {
+    "id": 8,
+    "code": "W09",
+    "title": "Prototyping & Interface (Input/Output) Design",
+    "blurb": "Logical vs physical design, input form/screen guidelines, and output report types.",
+    "notes": [
+      {
+        "heading": "Logical Design vs Physical Design",
+        "points": [
+          "Logical design — defines the logical/conceptual relationships among IS components: all outputs to be produced, inputs needed, and processes to be performed. Concerned with WHAT the system must accomplish.",
+          "Physical design — a plan for the actual implementation of the logical design: describes how data is entered, verified and stored, the physical layout of data files, sorting procedures, and the exact format of reports. Concerned with HOW it is implemented."
+        ]
+      },
+      {
+        "heading": "Input Design Objectives",
+        "points": [
+          "Ease of use — forms/displays are straightforward and need no extra time to decipher.",
+          "Effectiveness — input forms/displays/fill-in forms serve specific purposes for users.",
+          "Accuracy — design ensures proper completion.",
+          "Attractiveness — appealing design that users enjoy using.",
+          "Simplicity — uncluttered designs that focus the user's attention.",
+          "Consistency — input forms/displays group data similarly across the application."
+        ]
+      },
+      {
+        "heading": "Forms & Guidelines for Form Design",
+        "points": [
+          "Forms are preprinted/duplicated papers requiring standardized responses; a source document collects input data, triggers/authorises an input action, and provides a record of the original transaction.",
+          "I — Make forms easy to fill in: logical form flow and information grouping, captions (line, boxed, check-off), input validation, hints and labels.",
+          "II — Ensure forms meet their purpose (may serve different departments/users).",
+          "III — Design forms to ensure accurate completion (reduces error rates).",
+          "IV — Keep forms attractive: uncluttered, organised, follow a logical order (e.g. name, street address, city, state, zip, country), include only relevant fields, vary fonts for emphasis, and separate categories with thick/thin lines."
+        ]
+      },
+      {
+        "heading": "Guidelines for Screen Design",
+        "points": [
+          "Keep the screen simple — show only what is necessary for the action.",
+          "Keep the presentation consistent — group logically related information together (e.g. name & address, not name & zip code).",
+          "Facilitate user movement among screens — hyperlinks, scrolling, pop-up windows, on-screen dialogs.",
+          "Create an attractive screen — draw users in and hold their attention."
+        ]
+      },
+      {
+        "heading": "Output Design Objectives & Guidelines",
+        "points": [
+          "Objectives: serve a specific purpose, be meaningful to the user, deliver the appropriate quantity, provide appropriate distribution, be on time, and use the most effective output method.",
+          "Guidelines (questions to ask): Who is using the output? What should the output be? When should it be produced? How should it be presented? How much will it cost?",
+          "Report design principles: must be attractive, professional and easy to read; provide totals/subtotals; consider headers/footers, column headings/alignment/spacing, field order, and grouping.",
+          "Report header/footer identify the report (title, date) and show grand totals; page header/footer show column headings and page numbers; consistent design is important for look and feel."
+        ]
+      },
+      {
+        "heading": "Types of Reports",
+        "points": [
+          "Detail report — produces one or more lines of output for each record processed; can be quite lengthy.",
+          "Exception report — displays only records meeting specific condition(s); useful when the user needs only records that might require action.",
+          "Summary report — shows totals and grand totals; used by upper-level managers who don't need supporting details."
+        ]
+      }
+    ],
+    "flashcards": [
+      {
+        "term": "Logical design",
+        "def": "Defines WHAT the system must accomplish — the outputs, inputs and processes needed (conceptual)."
+      },
+      {
+        "term": "Physical design",
+        "def": "A plan for the actual implementation of the logical design (data entry, file layout, formats, procedures)."
+      },
+      {
+        "term": "Six input design objectives",
+        "def": "Ease of use, Effectiveness, Accuracy, Attractiveness, Simplicity, Consistency."
+      },
+      {
+        "term": "Source document",
+        "def": "A form that collects input data, authorises an input action, and provides a record of the original transaction."
+      },
+      {
+        "term": "Detail report",
+        "def": "Produces one or more lines of output per record processed; can be lengthy."
+      },
+      {
+        "term": "Exception report",
+        "def": "Displays only records meeting a specific condition; useful when action may be needed."
+      },
+      {
+        "term": "Summary report",
+        "def": "Shows totals and grand totals; useful for upper-level managers."
+      },
+      {
+        "term": "Screen design consistency guideline",
+        "def": "Related information should be grouped together consistently (e.g. name & address, not name & zip code)."
+      }
+    ],
+    "quiz": [
+      {
+        "q": "Which design step is concerned with WHAT a system must accomplish (outputs, inputs, processes), not how it's implemented?",
+        "options": [
+          "Physical design",
+          "Logical design",
+          "Output design only",
+          "Database design"
+        ],
+        "answer": 1,
+        "explain": "Logical design focuses on the conceptual 'what'; physical design focuses on the 'how'."
+      },
+      {
+        "q": "A report that shows only employees who worked overtime is an example of a:",
+        "options": [
+          "Detail report",
+          "Exception report",
+          "Summary report",
+          "Header report"
+        ],
+        "answer": 1,
+        "explain": "Exception reports show only records meeting a specific condition, like overtime."
+      },
+      {
+        "q": "Which is NOT one of the six input design objectives listed?",
+        "options": [
+          "Ease of use",
+          "Attractiveness",
+          "Profitability",
+          "Consistency"
+        ],
+        "answer": 2,
+        "explain": "The six objectives are ease of use, effectiveness, accuracy, attractiveness, simplicity, and consistency."
+      },
+      {
+        "q": "A 'source document' serves to:",
+        "options": [
+          "Replace the need for a database",
+          "Collect input data, authorise input actions, and record the original transaction",
+          "Display output reports only",
+          "Define cardinality"
+        ],
+        "answer": 1,
+        "explain": "Source documents are the origin of input data and serve as a record of the transaction."
+      },
+      {
+        "q": "Which guideline applies to screen design?",
+        "options": [
+          "Group unrelated information together for variety",
+          "Keep the screen simple and show only what's necessary",
+          "Avoid hyperlinks entirely",
+          "Use as many colours as possible"
+        ],
+        "answer": 1,
+        "explain": "Simplicity is a core screen design guideline."
+      },
+      {
+        "q": "A report that lists subtotals and grand totals primarily for upper-level managers is called a:",
+        "options": [
+          "Detail report",
+          "Exception report",
+          "Summary report",
+          "Transaction report"
+        ],
+        "answer": 2,
+        "explain": "Summary reports give totals for managers who don't need line-level detail."
+      },
+      {
+        "q": "Output design guidelines ask 'Who, What, When, How, and ___?'",
+        "options": [
+          "Where",
+          "Why",
+          "How much will it cost",
+          "How fast"
+        ],
+        "answer": 2,
+        "explain": "The five output design questions include cost: 'how much will it cost?'"
+      },
+      {
+        "q": "A report footer typically contains:",
+        "options": [
+          "Column headings",
+          "Grand totals and end-of-report information",
+          "The report title only",
+          "The page number only"
+        ],
+        "answer": 1,
+        "explain": "Report footers can include grand totals for numeric fields and end-of-report info."
+      }
+    ]
+  },
+  {
+    "id": 9,
+    "code": "W10",
+    "title": "Implementation: Coding Standards & Testing",
+    "blurb": "Good programming principles, naming conventions, code smells, refactoring, and types of testing.",
+    "notes": [
+      {
+        "heading": "Coding Standards",
+        "points": [
+          "Code must do its job well AND be easy to add to, maintain, and debug — neatly commented with details explaining complicated constructs and reasoning.",
+          "A coding standards document tells developers how to write code so a large project is coded in a consistent style, avoiding each developer using their own preferred style.",
+          "Why coding standards matter: consistent look, improved readability, simplifies copying/editing/maintenance, and company-wide standardisation."
+        ]
+      },
+      {
+        "heading": "Principles of Good Programming",
+        "points": [
+          "KISS — Keep It Short and Simple.",
+          "DRY — Don't Repeat Yourself.",
+          "Abstraction — each significant piece of functionality should be implemented in just one place in the source code.",
+          "Open/Closed Principle — software entities should be open for extension but closed for modification (write classes others can extend, not modify).",
+          "Single Responsibility Principle — a component of code (class/function) should perform a single, well-defined task.",
+          "Minimize Coupling — minimise dependencies between sections of code (use shared variables as little as possible).",
+          "Maximize Cohesion — code with similar functionality should be found within the same component."
+        ]
+      },
+      {
+        "heading": "Naming Conventions & Code Smells",
+        "points": [
+          "Avoid abbreviations (OnButtonClick, not OnBtnClk); use meaningful, intention-revealing names (singleLapTime, not 't').",
+          "Variable names should be lowercase with words separated by underscores (e.g. $current_user, not $currentUser or $currentuser); names should be descriptive but concise.",
+          "Code smells — signs of poor code quality: duplicated code, large classes, long methods, long parameter lists.",
+          "Refactoring — improving a program's internal structure in a safe way without changing/adding/removing behaviour; benefits include more readable, simplified code, easier to change and extend, reduced redundancy, and support for automated testing."
+        ]
+      },
+      {
+        "heading": "Software Testing & Desk Checking",
+        "points": [
+          "Testing is the process of exercising a program with the specific intent of finding errors prior to delivery to the end user.",
+          "Desk checking — reviewing program code to spot logic errors that produce incorrect results; typically a group of 3 to 5 IT staff perform a code review to identify errors, apply quality standards, and verify the program meets the design specification."
+        ]
+      },
+      {
+        "heading": "Types of Testing & Test Plan",
+        "points": [
+          "The first step is unit testing, followed by integration testing, then system testing.",
+          "Unit testing — tests an individual program/module; aims to identify execution errors (abnormal termination) and logic errors missed during desk checking; test data should include both correct and erroneous data, and is often created/reviewed by someone other than the original programmer.",
+          "Integration testing — tests two or more interdependent programs together to ensure they work properly.",
+          "System testing — verifies that all system components are integrated properly and confirms the system can handle predicted volumes of data in a timely, efficient manner.",
+          "Test plan — a guide for testing software, using 'dummy data', usually prepared BEFORE the software is built, and prepared by software testers."
+        ]
+      }
+    ],
+    "flashcards": [
+      {
+        "term": "KISS principle",
+        "def": "Keep It Short and Simple."
+      },
+      {
+        "term": "DRY principle",
+        "def": "Don't Repeat Yourself."
+      },
+      {
+        "term": "Open/Closed Principle",
+        "def": "Software entities should be open for extension but closed for modification."
+      },
+      {
+        "term": "Single Responsibility Principle",
+        "def": "A class/function should perform a single, well-defined task."
+      },
+      {
+        "term": "Code smell",
+        "def": "A sign of poor code quality, e.g. duplicated code, large classes, long methods, long parameter lists."
+      },
+      {
+        "term": "Refactoring",
+        "def": "Improving a program's internal structure without changing its external behaviour."
+      },
+      {
+        "term": "Desk checking",
+        "def": "Reviewing program code (often by 3–5 IT staff) to spot logic errors before formal testing."
+      },
+      {
+        "term": "Order of testing types",
+        "def": "Unit testing → Integration testing → System testing."
+      },
+      {
+        "term": "Unit testing",
+        "def": "Tests an individual program/module for execution and logic errors."
+      },
+      {
+        "term": "Integration testing",
+        "def": "Tests two or more interdependent programs together to ensure they work properly."
+      },
+      {
+        "term": "System testing",
+        "def": "Verifies all components are integrated properly and the system handles predicted data volumes efficiently."
+      },
+      {
+        "term": "Test plan",
+        "def": "A guide for testing software using dummy data, usually prepared BEFORE the software is built."
+      }
+    ],
+    "quiz": [
+      {
+        "q": "Which principle states 'Don't Repeat Yourself'?",
+        "options": [
+          "KISS",
+          "DRY",
+          "SRP",
+          "Open/Closed"
+        ],
+        "answer": 1,
+        "explain": "DRY stands for Don't Repeat Yourself."
+      },
+      {
+        "q": "The Open/Closed Principle states that software entities should be:",
+        "options": [
+          "Open for modification, closed for extension",
+          "Open for extension, closed for modification",
+          "Closed for both extension and modification",
+          "Open for both extension and modification"
+        ],
+        "answer": 1,
+        "explain": "You should be able to extend behaviour without modifying existing code."
+      },
+      {
+        "q": "Which testing type comes FIRST in the typical testing sequence?",
+        "options": [
+          "System testing",
+          "Integration testing",
+          "Unit testing",
+          "Acceptance testing"
+        ],
+        "answer": 2,
+        "explain": "Unit testing is followed by integration testing, then system testing."
+      },
+      {
+        "q": "'Minimize coupling' means:",
+        "options": [
+          "Maximising dependencies between code sections",
+          "Minimising dependencies between code sections",
+          "Combining all code into one file",
+          "Removing all comments"
+        ],
+        "answer": 1,
+        "explain": "Minimizing coupling reduces dependencies (e.g. shared variables) between code sections."
+      },
+      {
+        "q": "A test plan is usually prepared:",
+        "options": [
+          "After the software is built",
+          "During system testing only",
+          "Before the software is built",
+          "After deployment"
+        ],
+        "answer": 2,
+        "explain": "Test plans are usually prepared before the software is built, by software testers."
+      },
+      {
+        "q": "Which of these is considered a 'code smell'?",
+        "options": [
+          "Short methods",
+          "Single Responsibility",
+          "Duplicated code",
+          "Meaningful variable names"
+        ],
+        "answer": 2,
+        "explain": "Duplicated code is listed as a code smell along with large classes, long methods, and long parameter lists."
+      },
+      {
+        "q": "Desk checking is typically performed by a group of:",
+        "options": [
+          "Customers",
+          "3 to 5 IT staff members",
+          "External auditors",
+          "A single project manager"
+        ],
+        "answer": 1,
+        "explain": "Code review/desk checking is done by a small group of IT staff (3-5)."
+      },
+      {
+        "q": "Refactoring is performed to:",
+        "options": [
+          "Add new features",
+          "Improve internal structure without changing external behaviour",
+          "Remove all automated tests",
+          "Increase coupling"
+        ],
+        "answer": 1,
+        "explain": "Refactoring improves code quality while preserving behaviour."
+      },
+      {
+        "q": "Which testing type confirms the system can handle predicted volumes of data in a timely manner?",
+        "options": [
+          "Unit testing",
+          "Integration testing",
+          "System testing",
+          "Desk checking"
+        ],
+        "answer": 2,
+        "explain": "System testing verifies the integrated system can handle predicted data volumes efficiently."
+      },
+      {
+        "q": "According to naming conventions, 'int singleLapTime' is preferred over 'int t' because:",
+        "options": [
+          "It's shorter",
+          "It's intention-revealing/meaningful",
+          "It uses an abbreviation",
+          "It avoids underscores entirely"
+        ],
+        "answer": 1,
+        "explain": "Meaningful, intention-revealing names are preferred over cryptic single-letter names."
+      }
+    ]
+  },
+  {
+    "id": 10,
+    "code": "W11",
+    "title": "Deployment & Maintenance",
+    "blurb": "Changeover strategies, the four maintenance task types, and maintenance management.",
+    "notes": [
+      {
+        "heading": "System Changeover Strategies",
+        "points": [
+          "Direct cutover — the new system replaces the old system immediately.",
+          "Parallel operation (parallel running) — both the old and new systems run simultaneously for a period.",
+          "Pilot operation — the new system is introduced in just one branch/department of the organisation first.",
+          "Phased operation — the new system is added a bit at a time."
+        ]
+      },
+      {
+        "heading": "Software Maintenance Overview",
+        "points": [
+          "Software maintenance is the process of modifying a software system or component after delivery to correct faults, improve performance or other attributes, or adapt to a changed environment.",
+          "Maintenance expenses vary significantly over the system's operational life; maintenance activities ensure correct performance, adapt to changing requirements, and make the system operate more efficiently."
+        ]
+      },
+      {
+        "heading": "Four Maintenance Tasks",
+        "points": [
+          "Corrective maintenance — diagnoses and corrects errors in an operational system; the worst case is a system failure, after which the team determines the cause and designs a permanent solution.",
+          "Adaptive maintenance — adds enhancements to an operational system and makes it easier to use; can be more difficult than new development because enhancements must work within existing system constraints.",
+          "Perfective maintenance — changes an operational system to make it more efficient, reliable, and maintainable; cost-effective during the middle of the system's operational life; programs needing many changes are good candidates for re-engineering.",
+          "Preventive maintenance — requires analysis of areas where trouble is likely to occur; usually initiated by the IT department; often increases user satisfaction and decreases downtime, but may not always receive high priority."
+        ]
+      },
+      {
+        "heading": "Maintenance Management",
+        "points": [
+          "The maintenance team includes: System administrator (manages computer/network systems), Systems analysts (investigate and locate problem sources using analysis/synthesis skills), and Programmers (Applications programmers — new systems development & maintenance; Systems programmers — OS/utilities; Database programmers — large-scale database systems).",
+          "Organisational issue: balancing the maintenance team vs. the new systems development team.",
+          "Maintenance request process: Initial determination (system administrator checks if a request is justifiable) → Systems Review Committee (approves and assigns priority, or rejects) → Task completion (administrator assigns tasks to individuals/teams) → User notification (users expect a prompt response).",
+          "Establishing priorities: the systems review committee may separate maintenance requests from new development requests, aiming to balance new development with necessary maintenance work."
+        ]
+      }
+    ],
+    "flashcards": [
+      {
+        "term": "Direct cutover",
+        "def": "The new system replaces the old system immediately."
+      },
+      {
+        "term": "Parallel operation",
+        "def": "The old and new systems run simultaneously for a period."
+      },
+      {
+        "term": "Pilot operation",
+        "def": "The new system is introduced in just one branch/department of the organisation first."
+      },
+      {
+        "term": "Phased operation",
+        "def": "The new system is added a bit at a time."
+      },
+      {
+        "term": "Corrective maintenance",
+        "def": "Diagnoses and corrects errors in an operational system."
+      },
+      {
+        "term": "Adaptive maintenance",
+        "def": "Adds enhancements to an operational system, making it easier to use."
+      },
+      {
+        "term": "Perfective maintenance",
+        "def": "Changes a system to make it more efficient, reliable, and maintainable."
+      },
+      {
+        "term": "Preventive maintenance",
+        "def": "Analyses areas where trouble is likely to occur, to avoid future problems."
+      },
+      {
+        "term": "Maintenance request process order",
+        "def": "Initial determination → Systems Review Committee → Task completion → User notification."
+      },
+      {
+        "term": "Systems analyst (maintenance role)",
+        "def": "Investigates and rapidly locates the source of a problem using analysis & synthesis skills."
+      }
+    ],
+    "quiz": [
+      {
+        "q": "Which changeover strategy introduces the new system in just one branch of the organisation first?",
+        "options": [
+          "Direct cutover",
+          "Parallel operation",
+          "Pilot operation",
+          "Phased operation"
+        ],
+        "answer": 2,
+        "explain": "Pilot operation tests the new system in a single branch before wider rollout."
+      },
+      {
+        "q": "In which changeover strategy do both the old and new systems run simultaneously for a period?",
+        "options": [
+          "Direct cutover",
+          "Parallel operation",
+          "Pilot operation",
+          "Phased operation"
+        ],
+        "answer": 1,
+        "explain": "Parallel operation (parallel running) runs both systems side by side temporarily."
+      },
+      {
+        "q": "Maintenance that fixes errors in an operational system is called:",
+        "options": [
+          "Adaptive",
+          "Perfective",
+          "Corrective",
+          "Preventive"
+        ],
+        "answer": 2,
+        "explain": "Corrective maintenance diagnoses and corrects errors."
+      },
+      {
+        "q": "Maintenance that adds enhancements and makes a system easier to use is called:",
+        "options": [
+          "Corrective",
+          "Adaptive",
+          "Preventive",
+          "Perfective"
+        ],
+        "answer": 1,
+        "explain": "Adaptive maintenance adds enhancements to an operational system."
+      },
+      {
+        "q": "Maintenance that makes a system more efficient, reliable, and maintainable (often cost-effective mid-life) is:",
+        "options": [
+          "Corrective",
+          "Adaptive",
+          "Perfective",
+          "Preventive"
+        ],
+        "answer": 2,
+        "explain": "Perfective maintenance improves efficiency, reliability, and maintainability."
+      },
+      {
+        "q": "Maintenance that analyses areas where trouble is likely to occur, to avoid future problems, is:",
+        "options": [
+          "Corrective",
+          "Adaptive",
+          "Perfective",
+          "Preventive"
+        ],
+        "answer": 3,
+        "explain": "Preventive maintenance proactively addresses likely problem areas."
+      },
+      {
+        "q": "Who is typically responsible for making the initial determination on whether a maintenance request is justifiable?",
+        "options": [
+          "The end user",
+          "The system administrator",
+          "The project sponsor",
+          "The CEO"
+        ],
+        "answer": 1,
+        "explain": "The system administrator makes the initial determination on maintenance requests."
+      },
+      {
+        "q": "In a direct cutover strategy:",
+        "options": [
+          "Old and new systems run together",
+          "The new system replaces the old immediately",
+          "The new system is tested in one branch first",
+          "The system is added gradually"
+        ],
+        "answer": 1,
+        "explain": "Direct cutover means an immediate full replacement of the old system."
+      },
+      {
+        "q": "Which maintenance team role focuses on creating and supporting large-scale database systems?",
+        "options": [
+          "System administrator",
+          "Applications programmer",
+          "Database programmer",
+          "Systems analyst"
+        ],
+        "answer": 2,
+        "explain": "Database programmers specialise in large-scale database systems."
+      }
+    ]
+  }
+];
+
+const state = {
+  currentTopic: 0,
+  currentTab: 'notes',
+  flashIndex: {},      // topicId -> current card index
+  flashFlipped: {},    // topicId -> bool
+  flashKnown: {},      // topicId -> Set of card indices marked known
+  flashOrder: {},       // topicId -> array of indices (shuffle order)
+  quiz: {},            // topicId -> { order:[], pos:0, answers:{idx:selected}, locked:{idx:bool} }
+  examMode: false,
+  exam: null           // { pool: [{topicId, qIndex}], pos, answers, locked }
+};
+
+DATA.forEach(t => {
+  state.flashIndex[t.id] = 0;
+  state.flashFlipped[t.id] = false;
+  state.flashKnown[t.id] = new Set();
+  state.flashOrder[t.id] = t.flashcards.map((_,i)=>i);
+  state.quiz[t.id] = { order: t.quiz.map((_,i)=>i), pos:0, answers:{}, locked:{} };
+});
+
+function shuffleArr(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+
+/* ===================== PROGRESS CALC ===================== */
+function topicProgress(topicId){
+  const t = DATA.find(x=>x.id===topicId);
+  const flashRatio = state.flashKnown[topicId].size / t.flashcards.length;
+  const q = state.quiz[topicId];
+  const answered = Object.keys(q.answers).length;
+  let correct = 0;
+  Object.keys(q.answers).forEach(k=>{
+    if(q.answers[k] === t.quiz[k].answer) correct++;
+  });
+  const quizRatio = t.quiz.length ? correct / t.quiz.length : 0;
+  return Math.round((flashRatio*0.4 + quizRatio*0.6) * 100);
+}
+
+function overallProgress(){
+  const sum = DATA.reduce((acc,t)=>acc+topicProgress(t.id),0);
+  return Math.round(sum / DATA.length);
+}
+
+/* ===================== SIDEBAR / PIPELINE ===================== */
+function renderPipeline(){
+  const wrap = document.getElementById('pipelineInner');
+  wrap.innerHTML = '';
+  DATA.forEach(t=>{
+    const pct = topicProgress(t.id);
+    const circumference = 2*Math.PI*16;
+    const offset = circumference * (1 - pct/100);
+    const node = document.createElement('div');
+    node.className = 'pipe-node' + (t.id===state.currentTopic && !state.examMode ? ' active':'') + (pct===100?' done':'');
+    node.innerHTML = `
+      <div class="pipe-ring">
+        <svg width="36" height="36" viewBox="0 0 36 36">
+          <circle class="ring-bg" cx="18" cy="18" r="16"></circle>
+          <circle class="ring-fg" cx="18" cy="18" r="16" stroke-dasharray="${circumference}" stroke-dashoffset="${offset}"></circle>
+        </svg>
+        <div class="ring-num">${pct}</div>
+      </div>
+      <div class="pipe-meta">
+        <div class="pipe-code">${t.code}</div>
+        <div class="pipe-title">${t.title}</div>
+      </div>
+    `;
+    node.addEventListener('click', ()=>{
+      state.examMode = false;
+      state.currentTopic = t.id;
+      state.currentTab = 'notes';
+      render();
+    });
+    wrap.appendChild(node);
+  });
+  document.getElementById('overallPct').textContent = overallProgress()+'%';
+}
+
+/* ===================== NOTES ===================== */
+function renderNotes(topic){
+  const grid = document.createElement('div');
+  grid.className = 'notes-grid';
+  topic.notes.forEach((sec,i)=>{
+    const card = document.createElement('div');
+    card.className = 'note-card';
+    card.setAttribute('data-tag', `§${String(i+1).padStart(2,'0')}`);
+    const ul = sec.points.map(p=>`<li>${p}</li>`).join('');
+    card.innerHTML = `<h3>${sec.heading}</h3><ul>${ul}</ul>`;
+    grid.appendChild(card);
+  });
+  return grid;
+}
+
+/* ===================== FLASHCARDS ===================== */
+function renderFlashcards(topic){
+  const tid = topic.id;
+  const order = state.flashOrder[tid];
+  const idx = state.flashIndex[tid];
+  const cardIdx = order[idx];
+  const card = topic.flashcards[cardIdx];
+  const flipped = state.flashFlipped[tid];
+  const known = state.flashKnown[tid];
+
+  const wrap = document.createElement('div');
+  wrap.className = 'flash-wrap';
+  wrap.innerHTML = `
+    <div class="flash-progress">CARD ${idx+1} / ${topic.flashcards.length} &nbsp;·&nbsp; KNOWN ${known.size} / ${topic.flashcards.length}</div>
+    <div class="flash-stage">
+      <div class="flash-card ${flipped?'flipped':''}" id="flashCardEl">
+        <div class="flash-face front">
+          <div class="face-tag">TERM</div>
+          <div class="face-text">${card.term}</div>
+          <div class="face-hint">CLICK TO REVEAL DEFINITION</div>
+        </div>
+        <div class="flash-face back">
+          <div class="face-tag">DEFINITION</div>
+          <div class="face-text">${card.def}</div>
+          <div class="face-hint">CLICK TO RETURN</div>
+        </div>
+      </div>
+    </div>
+    <div class="flash-controls">
+      <button class="ctrl-btn" id="flashPrev">◂ Prev</button>
+      <button class="ctrl-btn primary" id="flashFlip">Flip</button>
+      <button class="ctrl-btn" id="flashNext">Next ▸</button>
+      <button class="ctrl-btn known ${known.has(cardIdx)?'active':''}" id="flashKnown">${known.has(cardIdx)?'✓ Known':'Mark Known'}</button>
+      <button class="ctrl-btn" id="flashShuffle">⤬ Shuffle</button>
+    </div>
+  `;
+
+  wrap.querySelector('#flashCardEl').addEventListener('click', ()=>{
+    state.flashFlipped[tid] = !state.flashFlipped[tid];
+    render();
+  });
+  wrap.querySelector('#flashFlip').addEventListener('click', (e)=>{
+    e.stopPropagation();
+    state.flashFlipped[tid] = !state.flashFlipped[tid];
+    render();
+  });
+  wrap.querySelector('#flashPrev').addEventListener('click', ()=>{
+    state.flashIndex[tid] = (idx - 1 + order.length) % order.length;
+    state.flashFlipped[tid] = false;
+    render();
+  });
+  wrap.querySelector('#flashNext').addEventListener('click', ()=>{
+    state.flashIndex[tid] = (idx + 1) % order.length;
+    state.flashFlipped[tid] = false;
+    render();
+  });
+  wrap.querySelector('#flashKnown').addEventListener('click', ()=>{
+    if(known.has(cardIdx)) known.delete(cardIdx); else known.add(cardIdx);
+    render();
+  });
+  wrap.querySelector('#flashShuffle').addEventListener('click', ()=>{
+    state.flashOrder[tid] = shuffleArr(topic.flashcards.map((_,i)=>i));
+    state.flashIndex[tid] = 0;
+    state.flashFlipped[tid] = false;
+    render();
+  });
+
+  return wrap;
+}
+
+/* ===================== QUIZ (per topic) ===================== */
+function renderQuiz(topic){
+  const tid = topic.id;
+  const q = state.quiz[tid];
+  const total = topic.quiz.length;
+
+  if(q.pos >= total){
+    return renderQuizResults({
+      title: topic.title,
+      total,
+      getQ: (i)=>topic.quiz[q.order[i]],
+      order: q.order,
+      answers: q.answers,
+      onRetry: ()=>{
+        state.quiz[tid] = { order: shuffleArr(topic.quiz.map((_,i)=>i)), pos:0, answers:{}, locked:{} };
+        render();
+      }
+    });
+  }
+
+  const qIndex = q.order[q.pos];
+  const question = topic.quiz[qIndex];
+  const locked = q.locked[qIndex];
+  const selected = q.answers[qIndex];
+
+  const wrap = document.createElement('div');
+  wrap.className = 'quiz-wrap';
+
+  const correctCount = Object.keys(q.answers).filter(k=>q.answers[k]===topic.quiz[k].answer).length;
+
+  wrap.innerHTML = `
+    <div class="quiz-progress-bar"><div class="quiz-progress-fill" style="width:${(q.pos/total)*100}%"></div></div>
+    <div class="quiz-meta">
+      <span>QUESTION ${q.pos+1} / ${total}</span>
+      <span class="score">SCORE ${correctCount} / ${Object.keys(q.answers).length}</span>
+    </div>
+    <div class="quiz-q">${question.q}</div>
+    <div class="quiz-options" id="quizOptions"></div>
+    <div class="quiz-explain ${locked?'show':''}" id="quizExplain">
+      <b>EXPLANATION</b>${question.explain}
+    </div>
+    <div class="quiz-nav">
+      <button class="ctrl-btn primary" id="quizNextBtn" ${locked?'':'style="display:none"'}>
+        ${q.pos+1 < total ? 'Next Question ▸' : 'View Results ▸'}
+      </button>
+    </div>
+  `;
+
+  const optsWrap = wrap.querySelector('#quizOptions');
+  const letters = ['A','B','C','D','E','F'];
+  question.options.forEach((opt,i)=>{
+    const btn = document.createElement('div');
+    btn.className = 'quiz-opt';
+    if(locked){
+      btn.classList.add('locked');
+      if(i === question.answer) btn.classList.add('correct');
+      else if(i === selected) btn.classList.add('incorrect');
+      else btn.classList.add('dim');
+    }
+    btn.innerHTML = `<span class="opt-letter">${letters[i]}</span><span>${opt}</span>`;
+    btn.addEventListener('click', ()=>{
+      if(q.locked[qIndex]) return;
+      q.answers[qIndex] = i;
+      q.locked[qIndex] = true;
+      render();
+    });
+    optsWrap.appendChild(btn);
+  });
+
+  const nextBtn = wrap.querySelector('#quizNextBtn');
+  if(nextBtn) nextBtn.addEventListener('click', ()=>{
+    q.pos++;
+    render();
+  });
+
+  return wrap;
+}
+
+function renderQuizResults({title,total,getQ,order,answers,onRetry,breakdown}){
+  let correct = 0;
+  order.forEach((qi,i)=>{ if(answers[qi]===getQ(i).answer) correct++; });
+  const pct = Math.round((correct/total)*100);
+
+  const wrap = document.createElement('div');
+  wrap.className = 'quiz-results';
+
+  let breakdownHtml = '';
+  if(breakdown){
+    breakdownHtml = '<div class="quiz-breakdown">' + breakdown.map(b=>`
+      <div class="breakdown-row">
+        <span>${b.code} ${b.title}</span>
+        <div class="bd-bar"><div class="bd-fill" style="width:${b.pct}%"></div></div>
+        <span>${b.correct}/${b.total}</span>
+      </div>
+    `).join('') + '</div>';
+  }
+
+  wrap.innerHTML = `
+    <div class="score-big">${pct}%</div>
+    <div class="score-label">${correct} / ${total} CORRECT — ${title}</div>
+    ${breakdownHtml}
+    <button class="ctrl-btn primary" id="retryBtn">↺ Retry Quiz</button>
+  `;
+  wrap.querySelector('#retryBtn').addEventListener('click', onRetry);
+  return wrap;
+}
+
+/* ===================== EXAM MODE ===================== */
+function startExam(){
+  let pool = [];
+  DATA.forEach(t=>{
+    t.quiz.forEach((q,i)=>pool.push({topicId:t.id, qIndex:i}));
+  });
+  pool = shuffleArr(pool);
+  state.exam = { pool, pos:0, answers:{}, locked:{} };
+  state.examMode = true;
+  render();
+}
+
+function renderExam(){
+  const ex = state.exam;
+  const total = ex.pool.length;
+
+  if(ex.pos >= total){
+    // breakdown per topic
+    const breakdown = DATA.map(t=>{
+      let correct=0, count=0;
+      ex.pool.forEach((p,i)=>{
+        if(p.topicId===t.id){
+          count++;
+          if(ex.answers[i] === t.quiz[p.qIndex].answer) correct++;
+        }
+      });
+      return {code:t.code, title:t.title, correct, total:count, pct: count? Math.round(correct/count*100):0};
+    });
+    const wrap = renderQuizResults({
+      title:'FINAL EXAM',
+      total,
+      getQ: (i)=>{ const p=ex.pool[i]; return DATA.find(t=>t.id===p.topicId).quiz[p.qIndex]; },
+      order: ex.pool.map((_,i)=>i),
+      answers: ex.answers,
+      breakdown,
+      onRetry: startExam
+    });
+    const exitBtn = document.createElement('button');
+    exitBtn.className = 'ctrl-btn';
+    exitBtn.style.marginLeft = '10px';
+    exitBtn.textContent = 'Back to Study';
+    exitBtn.addEventListener('click', ()=>{ state.examMode = false; render(); });
+    wrap.appendChild(exitBtn);
+    return wrap;
+  }
+
+  const p = ex.pool[ex.pos];
+  const topic = DATA.find(t=>t.id===p.topicId);
+  const question = topic.quiz[p.qIndex];
+  const locked = ex.locked[ex.pos];
+  const selected = ex.answers[ex.pos];
+
+  const wrap = document.createElement('div');
+  wrap.className = 'quiz-wrap';
+  const correctCount = Object.keys(ex.answers).filter(k=>{
+    const pp = ex.pool[k];
+    return ex.answers[k] === DATA.find(t=>t.id===pp.topicId).quiz[pp.qIndex].answer;
+  }).length;
+
+  wrap.innerHTML = `
+    <div class="exam-banner">
+      <span>⛯ FINAL EXAM — ALL TOPICS</span>
+      <button id="examExit">Exit to Study Mode</button>
+    </div>
+    <div class="quiz-progress-bar"><div class="quiz-progress-fill" style="width:${(ex.pos/total)*100}%"></div></div>
+    <div class="quiz-meta">
+      <span>QUESTION ${ex.pos+1} / ${total}</span>
+      <span class="score">SCORE ${correctCount} / ${Object.keys(ex.answers).length}</span>
+    </div>
+    <div class="quiz-q"><span class="topic-pill">${topic.code}</span><br>${question.q}</div>
+    <div class="quiz-options" id="quizOptions"></div>
+    <div class="quiz-explain ${locked?'show':''}" id="quizExplain">
+      <b>EXPLANATION</b>${question.explain}
+    </div>
+    <div class="quiz-nav">
+      <button class="ctrl-btn primary" id="quizNextBtn" ${locked?'':'style="display:none"'}>
+        ${ex.pos+1 < total ? 'Next Question ▸' : 'View Results ▸'}
+      </button>
+    </div>
+  `;
+
+  wrap.querySelector('#examExit').addEventListener('click', ()=>{ state.examMode=false; render(); });
+
+  const optsWrap = wrap.querySelector('#quizOptions');
+  const letters = ['A','B','C','D','E','F'];
+  question.options.forEach((opt,i)=>{
+    const btn = document.createElement('div');
+    btn.className = 'quiz-opt';
+    if(locked){
+      btn.classList.add('locked');
+      if(i === question.answer) btn.classList.add('correct');
+      else if(i === selected) btn.classList.add('incorrect');
+      else btn.classList.add('dim');
+    }
+    btn.innerHTML = `<span class="opt-letter">${letters[i]}</span><span>${opt}</span>`;
+    btn.addEventListener('click', ()=>{
+      if(ex.locked[ex.pos]) return;
+      ex.answers[ex.pos] = i;
+      ex.locked[ex.pos] = true;
+      render();
+    });
+    optsWrap.appendChild(btn);
+  });
+
+  const nextBtn = wrap.querySelector('#quizNextBtn');
+  if(nextBtn) nextBtn.addEventListener('click', ()=>{ ex.pos++; render(); });
+
+  return wrap;
+}
+
+/* ===================== MAIN RENDER ===================== */
+function render(){
+  renderPipeline();
+  const content = document.getElementById('content');
+  content.innerHTML = '';
+
+  if(state.examMode){
+    content.appendChild(renderExam());
+    return;
+  }
+
+  const topic = DATA.find(t=>t.id===state.currentTopic);
+
+  const head = document.createElement('div');
+  head.className = 'topic-head';
+  head.innerHTML = `
+    <div>
+      <h1><span class="code-tag">${topic.code} · SHEET ${topic.id+1} OF ${DATA.length}</span>${topic.title}</h1>
+      <div class="topic-blurb">${topic.blurb}</div>
+    </div>
+    <div class="tabbar" id="tabbar"></div>
+  `;
+  content.appendChild(head);
+
+  const tabbar = head.querySelector('#tabbar');
+  [['notes','Notes'],['flashcards','Flashcards'],['quiz','Quiz']].forEach(([key,label])=>{
+    const btn = document.createElement('button');
+    btn.className = 'tabbtn' + (state.currentTab===key?' active':'');
+    btn.textContent = label;
+    btn.addEventListener('click', ()=>{ state.currentTab = key; render(); });
+    tabbar.appendChild(btn);
+  });
+
+  const panel = document.createElement('div');
+  panel.className = 'panel';
+  if(state.currentTab==='notes') panel.appendChild(renderNotes(topic));
+  else if(state.currentTab==='flashcards') panel.appendChild(renderFlashcards(topic));
+  else panel.appendChild(renderQuiz(topic));
+  content.appendChild(panel);
+}
+
+document.getElementById('examModeBtn').addEventListener('click', startExam);
+
+render();
+</script>
+</body>
+</html>
